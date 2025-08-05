@@ -6,6 +6,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { parseAIResponse, formatAnswers, QuestionGroup } from '@/utils/questionParser';
 import { QuestionGroups } from './QuestionGroups';
 import { Button } from '@/components/ui/button';
@@ -116,7 +117,7 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
   }, [inputValue, onSendMessage]);
 
   return (
-    <div className={`adaptive-conversation-panel flex flex-col h-full ${className}`}>
+    <div className={`adaptive-conversation-panel flex flex-col min-h-0 ${className}`}>
       {/* Mode Toggle */}
       <div className="flex items-center justify-between p-3 border-b bg-muted/30">
         <div className="flex items-center gap-2 text-sm">
@@ -135,10 +136,10 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 min-h-0" style={{maxHeight: 'calc(100vh - 300px)'}}>
         {parsedMessages.map((message, idx) => (
-          <div key={message.id} className={`message ${message.role}`}>
-            <div className="flex items-start gap-3">
+          <div key={message.id} className={`message ${message.role} ${idx > 0 ? 'pt-4 border-t border-border/20' : ''}`}>
+            <div className={`flex items-start gap-4 ${message.role === 'user' ? 'flex-row-reverse' : ''}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
                 message.role === 'assistant' ? 'bg-accent/10' : 'bg-muted'
               }`}>
@@ -154,34 +155,74 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
                   <>
                     {/* Show the main content */}
                     {parseAIResponse(message.content).mainContent && (
-                      <div className="prose prose-sm max-w-none mb-3">
-                        {parseAIResponse(message.content).mainContent}
+                      <div className="mb-6">
+                        <ReactMarkdown 
+                          components={{
+                            // Style the markdown content with Tailwind classes
+                            p: ({node, ...props}) => <p className="text-sm leading-relaxed mb-2" {...props} />,
+                            strong: ({node, ...props}) => <strong className="font-semibold text-foreground" {...props} />,
+                            ul: ({node, ...props}) => <ul className="list-disc list-inside text-sm space-y-1 ml-2" {...props} />,
+                            ol: ({node, ...props}) => <ol className="list-decimal list-inside text-sm space-y-1 ml-2" {...props} />,
+                            li: ({node, ...props}) => <li className="text-sm" {...props} />,
+                            h1: ({node, ...props}) => <h1 className="text-lg font-bold mb-2" {...props} />,
+                            h2: ({node, ...props}) => <h2 className="text-base font-semibold mb-2" {...props} />,
+                            h3: ({node, ...props}) => <h3 className="text-sm font-medium mb-1" {...props} />,
+                          }}
+                        >
+                          {parseAIResponse(message.content).mainContent}
+                        </ReactMarkdown>
                       </div>
                     )}
                     
                     {/* Show structured questions only for the latest message */}
                     {idx === parsedMessages.length - 1 && (
-                      <QuestionGroups
-                        groups={pendingQuestions}
-                        onSubmitAnswers={handleSubmitAnswers}
-                        onQuestionAnswer={handleQuestionAnswer}
-                        isProcessing={isProcessing}
-                      />
+                      <div className="mt-6 pt-6 border-t border-border/30">
+                        <QuestionGroups
+                          groups={pendingQuestions}
+                          onSubmitAnswers={handleSubmitAnswers}
+                          onQuestionAnswer={handleQuestionAnswer}
+                          isProcessing={isProcessing}
+                        />
+                      </div>
                     )}
                   </>
                 ) : (
-                  <div className="prose prose-sm max-w-none">
+                  <ReactMarkdown 
+                    components={{
+                      // Style the markdown content with Tailwind classes
+                      p: ({node, ...props}) => <p className="text-sm leading-relaxed mb-2" {...props} />,
+                      strong: ({node, ...props}) => <strong className="font-semibold text-foreground" {...props} />,
+                      ul: ({node, ...props}) => <ul className="list-disc list-inside text-sm space-y-1 ml-2" {...props} />,
+                      ol: ({node, ...props}) => <ol className="list-decimal list-inside text-sm space-y-1 ml-2" {...props} />,
+                      li: ({node, ...props}) => <li className="text-sm" {...props} />,
+                      h1: ({node, ...props}) => <h1 className="text-lg font-bold mb-2" {...props} />,
+                      h2: ({node, ...props}) => <h2 className="text-base font-semibold mb-2" {...props} />,
+                      h3: ({node, ...props}) => <h3 className="text-sm font-medium mb-1" {...props} />,
+                    }}
+                  >
                     {message.content}
-                  </div>
+                  </ReactMarkdown>
                 )}
                 
-                <div className="text-xs text-muted-foreground mt-1">
+                <div className="text-xs text-muted-foreground mt-3">
                   {new Date(message.timestamp).toLocaleTimeString()}
                 </div>
               </div>
             </div>
           </div>
         ))}
+        
+        {/* Thinking Indicator */}
+        {isProcessing && (
+          <div className="flex items-center gap-2 p-4">
+            <div className="flex gap-1">
+              <div className="w-2 h-2 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+              <div className="w-2 h-2 bg-accent rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+              <div className="w-2 h-2 bg-accent rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+            </div>
+            <span className="text-sm text-muted-foreground">AI is thinking...</span>
+          </div>
+        )}
       </div>
 
       {/* Input Area */}

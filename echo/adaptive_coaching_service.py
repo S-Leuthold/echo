@@ -26,6 +26,8 @@ from echo.conversation_state_manager import ConversationStateManager, create_con
 from echo.claude_client import get_claude_client
 from echo.expert_personas import ExpertPersonaManager, create_expert_persona_manager
 from echo.semantic_domain_detector import SemanticDomainDetector
+from echo.dual_llm_orchestrator import DualLLMOrchestrator
+from echo.conversation_context_builder import ConversationContextBuilder
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +44,7 @@ class CoachingResponse:
     detected_domain: Optional[str] = None
     reasoning: Optional[str] = None
     should_transition: bool = False
+    extracted_data: Optional[Dict[str, Any]] = None
 
 
 class AdaptiveCoachingService:
@@ -58,6 +61,9 @@ class AdaptiveCoachingService:
         self.claude_client = get_claude_client()
         self.persona_manager = create_expert_persona_manager()
         self.domain_detector = SemanticDomainDetector()
+        # Initialize dual LLM components
+        self.dual_llm_orchestrator = DualLLMOrchestrator()
+        self.context_builder = ConversationContextBuilder(self.conversation_manager)
     
     async def process_user_message(self, conversation_id: str, user_message: str) -> CoachingResponse:
         """
@@ -105,104 +111,48 @@ class AdaptiveCoachingService:
             CoachingResponse with discovery stage response
         """
         try:
-            # Build Claude messages with full conversation context
-            claude_messages = self._build_claude_messages(
-                conversation_state, 
-                user_message,
-                stage=ConversationStage.DISCOVERY
+            logger.info(f"Processing discovery stage with dual LLM for conversation {conversation_state.conversation_id}")
+            
+            # Build unified context for dual LLM processing
+            context = await self.context_builder.build_context(
+                conversation_id=conversation_state.conversation_id,
+                user_message=user_message
             )
             
-            # Extract system message and conversation messages
-            system_message = None
-            conversation_messages = []
-            for msg in claude_messages:
-                if msg["role"] == "system":
-                    system_message = msg["content"]
-                else:
-                    conversation_messages.append(msg)
+            # Process with dual LLM orchestrator
+            dual_response = await self.dual_llm_orchestrator.process_message(context)
             
-            # Call Claude API with full conversation context
-            logger.info("Calling Claude API for discovery stage")
-            logger.info(f"System prompt: {system_message}")
-            logger.info(f"Messages being sent to Claude: {json.dumps(conversation_messages, indent=2)}")
-            try:
-                response = self.claude_client.messages.create(
-                    model="claude-sonnet-4-20250514",
-                    max_tokens=1000,
-                    temperature=0.7,
-                    system=system_message,
-                    messages=conversation_messages
-                )
-                logger.debug(f"Claude API response type: {type(response)}")
-                logger.debug(f"Response attributes: {dir(response)}")
-            except Exception as api_error:
-                logger.error(f"Claude API call failed: {api_error}", exc_info=True)
-                raise
-            
-            # Handle the response content properly
-            logger.debug(f"Response content type: {type(response.content) if hasattr(response, 'content') else 'No content attr'}")
-            
-            if hasattr(response, 'content'):
-                if isinstance(response.content, list):
-                    logger.debug(f"Response content is list with {len(response.content)} items")
-                    if response.content:
-                        logger.debug(f"First content item type: {type(response.content[0])}")
-                        response_text = response.content[0].text
-                    else:
-                        response_text = "No response content"
-                else:
-                    logger.warning(f"Unexpected response content type: {type(response.content)}")
-                    response_text = str(response.content)
-            else:
-                logger.error("Response has no content attribute")
-                response_text = str(response)
-            
-            # Count exchanges to avoid endless discovery
+            # Determine if we should transition to confirmation stage
             exchange_count = len([m for m in conversation_state.messages if m.role == "user"]) + 1
+            should_transition = (
+                exchange_count >= 3 or 
+                dual_response.confidence_scores.get("overall", 0) > 0.7 or
+                self._contains_project_summary(dual_response.conversation_message)
+            )
             
-            logger.info(f"Discovery stage - Exchange count: {exchange_count}, Messages in state: {len(conversation_state.messages)}")
-            
-            # Force progression after 3 exchanges or if summary detected
-            should_progress = exchange_count >= 3 or self._contains_project_summary(response_text)
-            
-            # Check if response includes project summary or we should force progression
-            if should_progress:
-                # If forcing progression, add a summary to the response
-                if exchange_count >= 4 and not self._contains_project_summary(response_text):
-                    response_text += "\n\nBased on our conversation, here's my understanding of your project: " + self._generate_summary_from_conversation(conversation_state)
-                
-                summary = self._extract_project_summary(response_text) or response_text
-                
-                # Perform domain detection using semantic detector
-                # Add the current message to the messages list
-                messages_for_detection = conversation_state.messages.copy() if hasattr(conversation_state, 'messages') else []
+            # Update conversation state with dual LLM results
+            if should_transition:
+                # Perform domain detection for confirmation stage
+                messages_for_detection = conversation_state.messages.copy()
                 messages_for_detection.append(ConversationMessage(
                     role="user",
                     content=user_message,
                     timestamp=datetime.now()
                 ))
                 
-                # Get uploaded files if any
-                uploaded_files = conversation_state.uploaded_files if hasattr(conversation_state, 'uploaded_files') else []
-                
-                # Use semantic domain detector
+                uploaded_files = getattr(conversation_state, 'uploaded_files', [])
                 domain_detection = self.domain_detector.detect_domain(
                     messages=messages_for_detection,
                     uploaded_files=uploaded_files
                 )
                 
-                # Store conversation ID for data extraction
-                self._current_conversation_id = conversation_state.conversation_id
-                
-                # Extract comprehensive project data
-                project_data = self._extract_project_data(summary, user_message, conversation_state)
-                
-                # Update conversation state
+                # Update conversation state with comprehensive data
+                summary = dual_response.extracted_data.get('description') or dual_response.conversation_message[:200]
                 self.conversation_manager.update_project_understanding(
                     conversation_state.conversation_id,
                     summary,
-                    project_data,
-                    domain_detection.confidence
+                    dual_response.extracted_data,
+                    dual_response.confidence_scores.get("overall", 0.5)
                 )
                 
                 self.conversation_manager.set_domain_detection(
@@ -210,35 +160,37 @@ class AdaptiveCoachingService:
                     domain_detection
                 )
                 
-                # Transition to confirmation
+                # Transition to confirmation stage
                 self.conversation_manager.transition_stage(
                     conversation_state.conversation_id,
                     ConversationStage.CONFIRMATION,
-                    "Project understanding achieved"
+                    "Project understanding achieved with dual LLM analysis"
                 )
                 
                 return CoachingResponse(
-                    message=response_text,
+                    message=dual_response.conversation_message,
                     stage=ConversationStage.CONFIRMATION,
-                    confidence=domain_detection.confidence,
-                    detected_domain=domain_detection.domain,
-                    should_transition=True
+                    confidence=dual_response.confidence_scores.get("overall", 0.5),
+                    detected_domain=domain_detection.domain if domain_detection else None,
+                    should_transition=True,
+                    extracted_data=dual_response.extracted_data
                 )
             
-            # Still in discovery stage
+            # Continue in discovery stage
             return CoachingResponse(
-                message=response_text,
+                message=dual_response.conversation_message,
                 stage=ConversationStage.DISCOVERY,
-                confidence=0.5
+                confidence=dual_response.confidence_scores.get("conversation", 0.5),
+                extracted_data=dual_response.extracted_data
             )
             
         except Exception as e:
-            logger.error(f"Error in discovery stage: {e}", exc_info=True)
-            # Fallback response
+            logger.error(f"Error in dual LLM discovery stage: {e}", exc_info=True)
+            # Fallback to simple response
             return CoachingResponse(
-                message="I'm having trouble processing that. Could you tell me more about what you're trying to accomplish?",
+                message="I'd love to learn more about your project. Could you tell me what you're hoping to accomplish?",
                 stage=ConversationStage.DISCOVERY,
-                confidence=0.0
+                confidence=0.3
             )
     
     async def _handle_confirmation_stage(self, conversation_state: ConversationState, 

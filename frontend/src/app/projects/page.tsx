@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { ProjectList } from '@/components/projects/ProjectList';
 import { ProjectWizard } from '@/components/projects/ProjectWizard';
-import { UnifiedProjectCreator } from '@/components/projects/UnifiedProjectCreator';
+import { UnifiedProjectCreatorModal } from '@/components/projects/UnifiedProjectCreatorModal';
 import { ProjectDetailModal } from '@/components/projects/ProjectDetailModal';
 import { useProjects } from '@/hooks/projects/useProjects';
 import { useDevMode } from '@/config/devMode';
@@ -277,8 +277,8 @@ export default function ProjectsPage() {
           onSuccess={handleWizardSuccess}
         />
 
-        {/* Unified AI Project Creator */}
-        <UnifiedProjectCreator
+        {/* Unified AI Project Creator Modal */}
+        <UnifiedProjectCreatorModal
           isOpen={isUnifiedCreatorOpen}
           onClose={() => setIsUnifiedCreatorOpen(false)}
           onSuccess={handleUnifiedCreatorSuccess}

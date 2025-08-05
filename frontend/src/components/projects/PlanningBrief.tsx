@@ -54,7 +54,7 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
   };
 
   return (
-    <div className="h-full overflow-y-auto p-6 space-y-6">
+    <div className="h-full overflow-y-auto p-6 space-y-8">
       {/* Header */}
       <div className="space-y-1">
         <h2 className="text-lg font-semibold text-muted-foreground">Project Plan</h2>
@@ -62,8 +62,8 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
       </div>
 
       {/* Project Name & Objective */}
-      <div className="space-y-4">
-        <div className="space-y-2">
+      <div className="space-y-6">
+        <div className="space-y-3">
           <label className="text-sm font-medium flex items-center gap-2">
             <Target className="w-4 h-4 text-accent" />
             Project Name
@@ -84,7 +84,7 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
             </div>
           ) : (
             <div 
-              className="p-3 rounded-lg border bg-card hover:bg-accent/5 cursor-text transition-colors"
+              className="p-4 rounded-lg border bg-card hover:bg-accent/5 cursor-text transition-colors"
               onClick={() => !readOnly && setEditingField('name')}
             >
               {brief.name.value || <span className="text-muted-foreground">Click to add project name...</span>}
@@ -92,7 +92,7 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
           )}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-3">
           <label className="text-sm font-medium flex items-center gap-2">
             <Target className="w-4 h-4 text-accent" />
             Primary Objective
@@ -113,7 +113,7 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
             </div>
           ) : (
             <div 
-              className="p-3 rounded-lg border bg-card hover:bg-accent/5 cursor-text transition-colors min-h-[60px]"
+              className="p-4 rounded-lg border bg-card hover:bg-accent/5 cursor-text transition-colors min-h-[80px]"
               onClick={() => !readOnly && setEditingField('objective')}
             >
               {brief.objective.value || <span className="text-muted-foreground">What do you want to achieve?</span>}
@@ -123,14 +123,14 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
       </div>
 
       {/* Timeline */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <label className="text-sm font-medium flex items-center gap-2">
           <Calendar className="w-4 h-4 text-accent" />
           Timeline
         </label>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="p-3 rounded-lg border bg-card">
-            <div className="text-xs text-muted-foreground mb-1">Duration</div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="p-4 rounded-lg border bg-card">
+            <div className="text-xs text-muted-foreground mb-2">Duration</div>
             <div className="font-medium">
               {brief.roadmap?.value?.phases?.length > 0 
                 ? `${brief.roadmap.value.phases.reduce((total, phase) => total + (phase.estimated_days || 0), 0)} days`
@@ -138,22 +138,22 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
               }
             </div>
           </div>
-          <div className="p-3 rounded-lg border bg-card">
-            <div className="text-xs text-muted-foreground mb-1">Start Date</div>
+          <div className="p-4 rounded-lg border bg-card">
+            <div className="text-xs text-muted-foreground mb-2">Start Date</div>
             <div className="font-medium">Today</div>
           </div>
         </div>
       </div>
 
       {/* Key Deliverables */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <label className="text-sm font-medium flex items-center gap-2">
           <ListChecks className="w-4 h-4 text-accent" />
           Key Deliverables
         </label>
         <div className="space-y-2">
           {(brief.key_deliverables.value || []).map((deliverable, index) => (
-            <div key={index} className="flex items-center gap-2 p-2 rounded-lg border bg-card group">
+            <div key={index} className="flex items-center gap-3 p-3 rounded-lg border bg-card group">
               <CheckCircle2 className="w-4 h-4 text-green-600" />
               <span className="flex-1 text-sm">{deliverable}</span>
               {!readOnly && (
@@ -216,12 +216,12 @@ export const PlanningBrief: React.FC<PlanningBriefProps> = ({
       )}
 
       {/* Success Criteria */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <label className="text-sm font-medium flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-accent" />
           Success Criteria
         </label>
-        <div className="p-3 rounded-lg border bg-card text-sm text-muted-foreground">
+        <div className="p-4 rounded-lg border bg-card text-sm text-muted-foreground min-h-[60px] flex items-center">
           What will success look like for this project?
         </div>
       </div>

@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { useHybridProjectState } from '@/hooks/projects/useHybridProjectState';
 import { AdaptiveConversationPanel } from './AdaptiveConversationPanel';
 import { PlanningBrief } from './PlanningBrief';
-// Remove Progress import - we'll use a simple div with width styling
 import { 
   X, 
   MessageCircle,
@@ -23,9 +22,10 @@ import {
 } from 'lucide-react';
 
 interface UnifiedProjectCreatorProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess?: (projectId: string) => void;
+  onProjectCreated: (project: any) => void;
+  onCancel: () => void;
+  isCreating: boolean;
+  onCreatingChange: (creating: boolean) => void;
 }
 
 // Map conversation stages to icons
@@ -42,9 +42,10 @@ const stageNames = {
 };
 
 export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
-  isOpen,
-  onClose,
-  onSuccess
+  onProjectCreated,
+  onCancel,
+  isCreating,
+  onCreatingChange
 }) => {
   const {
     state,
@@ -63,15 +64,13 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
   const [overallConfidence, setOverallConfidence] = useState(0);
   const hasResetRef = useRef(false);
 
-  // Reset when opening
+  // Reset when component mounts
   useEffect(() => {
-    if (isOpen && !hasResetRef.current) {
+    if (!hasResetRef.current) {
       hasResetRef.current = true;
       resetWizard();
-    } else if (!isOpen) {
-      hasResetRef.current = false;
     }
-  }, [isOpen, resetWizard]);
+  }, [resetWizard]);
 
   // Memoize the messages transformation to prevent infinite renders
   const conversationMessages = useMemo(() => 
@@ -105,7 +104,7 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
       } else if (messageCount <= 2) {
         conversationStage = 'discovery';
       } else if (lastAIMessage?.content.includes('Based on our conversation') || 
-                 lastAIMessage?.content.includes('here\'s my understanding')) {
+                 lastAIMessage?.content.includes("here's my understanding")) {
         conversationStage = 'confirmation';
       } else {
         conversationStage = 'expert_coaching';
@@ -131,19 +130,17 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
     try {
       const projectId = await createProject();
       if (projectId) {
-        onSuccess?.(projectId);
-        onClose();
+        onProjectCreated({ id: projectId });
+        onCancel();
       }
     } catch (error) {
       console.error('Project creation failed:', error);
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-in fade-in duration-300">
-      <div className="bg-background rounded-lg shadow-xl w-full h-full max-w-[90vw] max-h-[90vh] mx-4 flex flex-col overflow-hidden animate-in slide-in-from-bottom-8 duration-500 ease-out">
+    <div className="w-full h-full">
+      <div className="bg-background rounded-lg shadow-xl w-full h-full flex flex-col overflow-hidden">
         
         {/* Header with Stage Indicators */}
         <div className="border-b border-border/50 bg-card/50 backdrop-blur">
@@ -169,11 +166,7 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
                     title={stageNames[stage as keyof typeof stageNames]}
                   >
                     <Icon 
-                      className={`w-5 h-5 transition-colors ${
-                        currentStage === stage 
-                          ? 'text-accent' 
-                          : 'text-muted-foreground'
-                      }`}
+                      className={`w-5 h-5 transition-colors ${currentStage === stage ? 'text-accent' : 'text-muted-foreground'}`}
                     />
                     {currentStage === stage && (
                       <span className="text-sm font-medium text-accent">
@@ -188,7 +181,7 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
             <Button
               variant="ghost"
               size="sm"
-              onClick={onClose}
+              onClick={onCancel}
               className="h-8 w-8 p-0 hover:bg-destructive/10 hover:text-destructive transition-colors"
             >
               <X className="w-4 h-4" />
@@ -197,19 +190,20 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
         </div>
 
         {/* Main Content: Split-Pane Layout */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-[3fr_2fr] min-h-0">
+        <div className="flex-1 flex flex-col lg:flex-row min-h-0">
           
           {/* Left Pane: Adaptive Conversation */}
-          <div className="border-r border-border/50 bg-muted/20 flex flex-col min-h-0">
+          <div className="flex-[2] border-r border-border/50 bg-muted/20 flex flex-col min-h-0">
             <AdaptiveConversationPanel
               messages={conversationMessages}
               onSendMessage={submitMessage}
               isProcessing={state.conversation.is_processing}
+              className="flex-1 min-h-0"
             />
           </div>
 
           {/* Right Pane: Planning Brief */}
-          <div className="bg-background flex flex-col min-h-0">
+          <div className="flex-[1.5] bg-background flex flex-col min-h-0">
             <PlanningBrief
               brief={state.brief}
               onFieldEdit={updateBriefField}
