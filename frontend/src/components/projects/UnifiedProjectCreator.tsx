@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 
 interface UnifiedProjectCreatorProps {
+  selectedCategory?: string; // Category selected from CategorySelection
   onProjectCreated: (project: any) => void;
   onCancel: () => void;
   isCreating: boolean;
@@ -42,6 +43,7 @@ const stageNames = {
 };
 
 export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
+  selectedCategory,
   onProjectCreated,
   onCancel,
   isCreating,

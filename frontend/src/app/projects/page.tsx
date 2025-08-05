@@ -9,7 +9,6 @@
 
 import { useState } from 'react';
 import { ProjectList } from '@/components/projects/ProjectList';
-import { ProjectWizard } from '@/components/projects/ProjectWizard';
 import { UnifiedProjectCreatorModal } from '@/components/projects/UnifiedProjectCreatorModal';
 import { ProjectDetailModal } from '@/components/projects/ProjectDetailModal';
 import { useProjects } from '@/hooks/projects/useProjects';
@@ -18,22 +17,11 @@ import { Project } from '@/types/projects';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { 
-  Plus, 
   Search, 
-  Filter,
-  FolderPlus,
   Database,
   Wifi,
-  Sparkles,
-  ChevronDown,
-  X
+  Sparkles
 } from 'lucide-react';
 
 // Feature flag for projects
@@ -66,7 +54,6 @@ export default function ProjectsPage() {
   } = useProjects();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isUnifiedCreatorOpen, setIsUnifiedCreatorOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -98,12 +85,6 @@ export default function ProjectsPage() {
     // TODO: Show confirmation dialog and delete
   };
 
-  // Handle wizard success
-  const handleWizardSuccess = (projectId: string) => {
-    console.log('Project created successfully:', projectId);
-    // Refresh the projects list to show the new project
-    refreshProjects();
-  };
 
   // Handle unified creator success
   const handleUnifiedCreatorSuccess = (projectId: string) => {
@@ -174,40 +155,14 @@ export default function ProjectsPage() {
                 Refresh
               </Button>
               
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button 
-                    size="sm" 
-                    className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Create New Project
-                    <ChevronDown className="w-4 h-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem 
-                    onClick={() => setIsWizardOpen(true)}
-                    className="gap-2 cursor-pointer"
-                  >
-                    <FolderPlus className="w-4 h-4" />
-                    <div className="flex flex-col gap-1">
-                      <span className="font-medium">Quick Create</span>
-                      <span className="text-xs text-muted-foreground">Fast setup with templates</span>
-                    </div>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={() => setIsUnifiedCreatorOpen(true)}
-                    className="gap-2 cursor-pointer"
-                  >
-                    <Sparkles className="w-4 h-4 text-accent" />
-                    <div className="flex flex-col gap-1">
-                      <span className="font-medium">AI Consultant</span>
-                      <span className="text-xs text-muted-foreground">Natural conversation with live brief</span>
-                    </div>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button
+                size="sm"
+                onClick={() => setIsUnifiedCreatorOpen(true)}
+                className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
+              >
+                <Sparkles className="w-4 h-4" />
+                AI Project Consultant
+              </Button>
             </div>
           </div>
         </div>
@@ -267,14 +222,7 @@ export default function ProjectsPage() {
           onProjectSelect={handleProjectSelect}
           onProjectEdit={handleProjectEdit}
           onProjectDelete={handleProjectDelete}
-          onCreateProject={() => setIsWizardOpen(true)}
-        />
-
-        {/* Project Creation Wizard */}
-        <ProjectWizard
-          isOpen={isWizardOpen}
-          onClose={() => setIsWizardOpen(false)}
-          onSuccess={handleWizardSuccess}
+          onCreateProject={() => setIsUnifiedCreatorOpen(true)}
         />
 
         {/* Unified AI Project Creator Modal */}
