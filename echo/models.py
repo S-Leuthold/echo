@@ -1,4 +1,3 @@
-# ==============================================================================
 # FILE: echo/models.py
 # AUTHOR: Dr. Sam Leuthold
 # PROJECT: Echo
@@ -18,7 +17,6 @@
 #   - echo.prompt_engine (uses Config and Blocks to build prompts)
 #   - echo.cli (orchestrates the flow of these data objects)
 #   - tests/* (the test suite heavily validates these models)
-# ==============================================================================
 
 from __future__ import annotations
 
@@ -39,14 +37,16 @@ __all__ = [
     "JournalEntry",
     "EveningReflection",
     "JournalPlanningContext",
-<<<<<<< HEAD
-=======
     "ConversationStage",
     "ConversationMessage",
     "ConversationState",
     "DomainDetection",
     "ExpertPersona",
->>>>>>> feature/adaptive-coaching-foundation
+    # Dual LLM system
+    "ExtractionResult",
+    "ConversationContext",
+    "ConversationLLMResult",
+    "DualLLMResponse",
 ]
 
 
@@ -143,8 +143,6 @@ class JournalPlanningContext:
             "energy_prediction": self.energy_prediction,
             "mood_prediction": self.mood_prediction,
         }
-<<<<<<< HEAD
-=======
 
 
 class ConversationStage(str, Enum):
@@ -255,7 +253,9 @@ class ConversationState:
     confidence_score: float = 0.0  # Overall confidence in project understanding
     missing_information: List[str] = field(default_factory=list)  # What still needs clarification
     
-    # Domain detection and persona management
+    # Category and domain management
+    selected_category: Optional[str] = None  # User-selected project category (presentations, data-analysis, etc.)
+    category_metadata: Dict[str, Any] = field(default_factory=dict)  # Category-specific configuration and data
     domain_detection: Optional[DomainDetection] = None
     current_persona: Optional[str] = None  # Domain identifier for active persona
     persona_switched_at: Optional[datetime] = None
@@ -366,7 +366,6 @@ class ConversationState:
             "avg_response_time": self.avg_response_time,
             "user_satisfaction_indicators": self.user_satisfaction_indicators,
         }
->>>>>>> feature/adaptive-coaching-foundation
 
 
 @dataclass
@@ -483,7 +482,60 @@ class Config:
     projects: Dict[str, Dict[str, Any]]
     profiles: Dict[str, Dict[str, Any]]
     email: Dict[str, Any] = field(default_factory=dict)
-<<<<<<< HEAD
-=======
     reminders: List[Dict[str, Any]] = field(default_factory=list)
->>>>>>> feature/adaptive-coaching-foundation
+
+
+# ===== DUAL LLM SYSTEM DATA STRUCTURES =====
+
+@dataclass
+class ExtractionResult:
+    """Result from the extraction LLM with confidence scoring."""
+    project_name: Optional[str] = None
+    project_type: Optional[str] = None
+    description: Optional[str] = None
+    key_deliverables: List[str] = field(default_factory=list)
+    requirements: List[str] = field(default_factory=list)
+    estimated_duration_days: Optional[int] = None
+    objectives: List[str] = field(default_factory=list)
+    timeline: Optional[str] = None
+    confidence_scores: Dict[str, float] = field(default_factory=dict)
+    extraction_timestamp: datetime = field(default_factory=datetime.now)
+    conflicts_detected: List[str] = field(default_factory=list)
+
+
+@dataclass 
+class ConversationContext:
+    """Unified context shared between both LLMs for mutual awareness."""
+    conversation_history: List[ConversationMessage]
+    current_whiteboard_state: Dict[str, Any] = field(default_factory=dict)
+    extraction_history: List[ExtractionResult] = field(default_factory=list)
+    conversation_stage: ConversationStage = ConversationStage.DISCOVERY
+    current_user_message: str = ""
+    domain_detection: Optional[DomainDetection] = None
+    confidence_scores: Dict[str, float] = field(default_factory=dict)
+    mutual_awareness: Dict[str, Any] = field(default_factory=dict)
+    conversation_id: str = ""
+    
+
+@dataclass
+class ConversationLLMResult:
+    """Result from the conversation LLM."""
+    message: str
+    stage: ConversationStage
+    confidence: float
+    reasoning: Optional[str] = None
+    should_transition: bool = False
+    detected_domain: Optional[str] = None
+    
+
+@dataclass
+class DualLLMResponse:
+    """Combined response from both conversation and extraction LLMs."""
+    conversation_message: str
+    extracted_data: Dict[str, Any]
+    stage: ConversationStage
+    confidence_scores: Dict[str, float]
+    validation_notes: List[str] = field(default_factory=list)
+    fallback_mode: bool = False
+    conversation_result: Optional[ConversationLLMResult] = None
+    extraction_result: Optional[ExtractionResult] = None

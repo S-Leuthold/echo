@@ -45,12 +45,13 @@ class ConversationStateManager:
     
     # ===== CONVERSATION LIFECYCLE =====
     
-    def start_conversation(self, user_id: Optional[str] = None) -> ConversationState:
+    def start_conversation(self, user_id: Optional[str] = None, category: Optional[str] = None) -> ConversationState:
         """
         Start a new conversation with initial discovery stage.
         
         Args:
             user_id: Optional user identifier for conversation tracking
+            category: Optional project category for specialized prompts
             
         Returns:
             ConversationState: New conversation state in discovery stage
@@ -61,6 +62,8 @@ class ConversationStateManager:
         conversation_state = ConversationState(
             conversation_id=conversation_id,
             current_stage=ConversationStage.DISCOVERY,
+            selected_category=category,  # NEW: Set the selected category
+            category_metadata=self._get_category_metadata(category) if category else {},  # NEW: Set category metadata
             messages=[],
             extracted_data={
                 'user_id': user_id,
@@ -374,6 +377,57 @@ class ConversationStateManager:
         return conversation_state.should_trigger_confirmation()
     
     # ===== UTILITY METHODS =====
+    
+    def _get_category_metadata(self, category: str) -> Dict[str, Any]:
+        """
+        Get metadata and configuration for a specific project category.
+        
+        Args:
+            category: Project category identifier
+            
+        Returns:
+            Dict containing category-specific metadata
+        """
+        category_configs = {
+            'presentations': {
+                'expected_duration_weeks': 6,
+                'typical_deliverables': ['slide_deck', 'speaker_notes', 'handouts'],
+                'key_planning_areas': ['topic_scope', 'audience_analysis', 'timing', 'materials'],
+                'risk_factors': ['insufficient_practice', 'technical_difficulties', 'content_overload']
+            },
+            'data-analysis': {
+                'expected_duration_weeks': 10,
+                'typical_deliverables': ['clean_dataset', 'analysis_scripts', 'visualizations', 'report'],
+                'key_planning_areas': ['data_source', 'analysis_methods', 'timeline', 'validation'],
+                'risk_factors': ['data_quality', 'computational_complexity', 'scope_creep']
+            },
+            'writing-projects': {
+                'expected_duration_weeks': 12,
+                'typical_deliverables': ['outline', 'first_draft', 'revised_draft', 'final_manuscript'],
+                'key_planning_areas': ['scope', 'structure', 'timeline', 'review_process'],
+                'risk_factors': ['scope_expansion', 'research_gaps', 'revision_cycles']
+            },
+            'software-development': {
+                'expected_duration_weeks': 8,
+                'typical_deliverables': ['requirements', 'prototype', 'documentation', 'final_code'],
+                'key_planning_areas': ['requirements', 'architecture', 'testing', 'deployment'],
+                'risk_factors': ['technical_complexity', 'dependency_issues', 'feature_creep']
+            },
+            'general-project-management': {
+                'expected_duration_weeks': 6,
+                'typical_deliverables': ['project_plan', 'milestones', 'deliverables', 'final_outcome'],
+                'key_planning_areas': ['objectives', 'timeline', 'resources', 'success_criteria'],
+                'risk_factors': ['unclear_requirements', 'resource_constraints', 'timeline_pressure']
+            },
+            'creative-projects': {
+                'expected_duration_weeks': 8,
+                'typical_deliverables': ['concept', 'prototype', 'iterations', 'final_product'],
+                'key_planning_areas': ['creative_vision', 'timeline', 'resources', 'feedback_process'],
+                'risk_factors': ['creative_blocks', 'scope_uncertainty', 'feedback_cycles']
+            }
+        }
+        
+        return category_configs.get(category, category_configs['general-project-management'])
     
     def cleanup_old_conversations(self, days_old: int = 30) -> int:
         """

@@ -1168,7 +1168,7 @@ async def create_conversation(request: dict = {}):
     Create a new adaptive expert coaching conversation.
     
     Args:
-        request: Optional initial context (user_id, project_type, etc.)
+        request: Optional initial context (user_id, category, project_type, etc.)
         
     Returns:
         New conversation ID and initial state
@@ -1179,9 +1179,10 @@ async def create_conversation(request: dict = {}):
         # Get conversation manager
         manager = create_conversation_manager()
         
-        # Start new conversation
+        # Start new conversation with category
         user_id = request.get("user_id", "default_user")
-        conversation_state = manager.start_conversation(user_id=user_id)
+        category = request.get("category")  # NEW: Accept category parameter
+        conversation_state = manager.start_conversation(user_id=user_id, category=category)
         
         logger.info(f"Started new conversation: {conversation_state.conversation_id}")
         
@@ -1199,15 +1200,24 @@ async def create_conversation(request: dict = {}):
 
 
 @router.post("/conversations/start")
-async def start_conversation(user_id: Optional[str] = None):
+async def start_conversation(user_id: Optional[str] = None, category: Optional[str] = None):
     """
     Start a new adaptive expert coaching conversation (legacy endpoint).
+    
+    Args:
+        user_id: Optional user identifier
+        category: Optional project category (presentations, data-analysis, etc.)
     
     Returns:
         Conversation ID and initial state for project creation workflow
     """
     # Delegate to new endpoint
-    return await create_conversation({"user_id": user_id} if user_id else {})
+    request_data = {}
+    if user_id:
+        request_data["user_id"] = user_id
+    if category:
+        request_data["category"] = category
+    return await create_conversation(request_data)
 
 
 @router.post("/conversations/{conversation_id}/message")
@@ -1280,7 +1290,8 @@ async def send_message(conversation_id: str, request: dict):
                 "stage": coaching_response.stage.value if coaching_response.stage else None,
                 "confidence": coaching_response.confidence,
                 "detected_domain": coaching_response.detected_domain,
-                "reasoning": coaching_response.reasoning if hasattr(coaching_response, 'reasoning') else None
+                "reasoning": coaching_response.reasoning if hasattr(coaching_response, 'reasoning') else None,
+                "extraction_data": coaching_response.extracted_data if hasattr(coaching_response, 'extracted_data') else None
             }
         )
         
@@ -1289,8 +1300,12 @@ async def send_message(conversation_id: str, request: dict):
         
         logger.info(f"Processed message in conversation {conversation_id}, stage: {coaching_response.stage}")
         
-        # Extract project data for the live brief
-        extracted_data = updated_state.extracted_data or {}
+        # Extract project data for the live brief - prioritize coaching response data
+        coaching_extracted_data = coaching_response.extracted_data if hasattr(coaching_response, 'extracted_data') and coaching_response.extracted_data else {}
+        state_extracted_data = updated_state.extracted_data or {}
+        
+        # Merge data, with coaching response taking precedence
+        extracted_data = {**state_extracted_data, **coaching_extracted_data}
         
         return {
             "message": coaching_response.message,
@@ -1302,7 +1317,7 @@ async def send_message(conversation_id: str, request: dict):
             "conversation_id": conversation_id,
             "should_transition": coaching_response.should_transition,
             "current_persona": updated_state.current_persona,
-            # Add project data for live brief updates
+            # Add project data for live brief updates (dual LLM extraction takes precedence)
             "project_name": extracted_data.get("project_name", ""),
             "project_type": extracted_data.get("project_type", "other"),
             "description": extracted_data.get("description", updated_state.project_summary or ""),
