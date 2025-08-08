@@ -16,10 +16,7 @@ import json
 import re
 from   datetime   import date, time, datetime
 from   typing import List, Dict, Any, Optional
-<<<<<<< HEAD
-=======
 from   pydantic import BaseModel, Field
->>>>>>> feature/adaptive-coaching-foundation
 from  .models import Block, BlockType, Config
 from  .plan_utils import parse_time_span
 from  .session import SessionState
@@ -367,11 +364,8 @@ Add strategic context and motivation that explains WHY each block is positioned 
 # ENHANCEMENT GUIDELINES
 For each block, add:
 1. **Strategic Note**: Why this timing is optimal and how it builds momentum (10-15 words max)
-<<<<<<< HEAD
 2. **Contextual Emoji**: Visual representation of energy and strategic purpose
-=======
 2. **Contextual Icon**: Lucide icon name representing energy and strategic purpose
->>>>>>> feature/adaptive-coaching-foundation
 3. **Motivational Framing**: Connect immediate task to larger objectives
 
 # NOTE CRAFTING PRINCIPLES
@@ -381,7 +375,6 @@ For each block, add:
 - **Concrete**: Specific outcomes rather than generic encouragement
 - **Brief**: Maximum 15 words for clarity and impact
 
-<<<<<<< HEAD
 # EMOJI SELECTION STRATEGY
 - 🚀 High-impact work advancing major goals
 - 💡 Creative and strategic thinking sessions
@@ -398,7 +391,6 @@ Return the EXACT same JSON array with added "note" and "emoji" fields:
 {{
   "start": "09:00", "end": "10:30", "label": "Echo Development | Refactor", "type": "flex", "meta": {{}},
   "emoji": "🚀", "note": "Strategic session unlocking tomorrow's milestone delivery"
-=======
 # LUCIDE ICON SELECTION STRATEGY
 - **Rocket** - High-impact work advancing major goals
 - **Lightbulb** - Creative and strategic thinking sessions
@@ -421,7 +413,6 @@ Return the EXACT same JSON array with added "note" and "icon" fields:
 {{
   "start": "09:00", "end": "10:30", "label": "Echo Development | Refactor", "type": "flex", "meta": {{}},
   "icon": "Rocket", "note": "Strategic session unlocking tomorrow's milestone delivery"
->>>>>>> feature/adaptive-coaching-foundation
 }}
 
 # QUALITY STANDARDS
@@ -711,8 +702,6 @@ def _calculate_gaps_to_fill(existing_blocks: List[Block], wake_time: time, sleep
     return "\n".join(formatted_gaps)
 
 # ==============================================================================
-<<<<<<< HEAD
-=======
 # --- CONVERSATION-AWARE EMAIL PROCESSING ---
 # ==============================================================================
 
@@ -876,7 +865,6 @@ def parse_conversation_aware_response(llm_response: str) -> Dict:
         }
 
 # ==============================================================================
->>>>>>> feature/adaptive-coaching-foundation
 # --- PERSONA 4: The Session Crafter ---
 # ==============================================================================
 
@@ -1777,12 +1765,8 @@ def build_email_aware_planner_prompt(
     config: Config,
     email_context: Optional[Dict] = None,
     journal_context: Optional[Dict[str, str]] = None,
-<<<<<<< HEAD
-    recent_trends: Optional[Dict[str, str]] = None
-=======
     recent_trends: Optional[Dict[str, str]] = None,
     email_brief: Optional[Dict] = None
->>>>>>> feature/adaptive-coaching-foundation
 ) -> str:
     """
     Build the planner prompt with email context for enhanced planning.
@@ -1885,8 +1869,6 @@ def build_email_aware_planner_prompt(
         if "recent_mood" in recent_trends:
             trends_str += f"- **Recent Mood**: {recent_trends['recent_mood']}\n"
     
-<<<<<<< HEAD
-=======
     # Build email brief section with proactive time blocks
     email_brief_str = ""
     suggested_blocks_str = ""
@@ -1921,7 +1903,6 @@ def build_email_aware_planner_prompt(
             suggested_blocks_str += "- High priority blocks should be scheduled during peak energy hours\n"
             suggested_blocks_str += "- Consolidate related email blocks into larger 'Admin | Email & Task Processing' blocks\n"
     
->>>>>>> feature/adaptive-coaching-foundation
     prompt = f"""You are a JSON API that generates a complete daily schedule with enhanced context from emails and recent reflections.
 
 ## Rules
@@ -1967,25 +1948,16 @@ def build_email_aware_planner_prompt(
 
 {email_context_str}
 
-<<<<<<< HEAD
-=======
 {email_brief_str}
 
 {suggested_blocks_str}
 
->>>>>>> feature/adaptive-coaching-foundation
 {journal_context_str}
 
 {trends_str}
 
 Your Task:
-<<<<<<< HEAD
 Generate a JSON array of blocks for the entire day. Create appropriate "Admin | Email & Admin" blocks for email processing - do not create individual email tasks. Email details will be handled during session spin-up.
-"""
-    
-    return prompt
-=======
-Generate a JSON array of blocks for the entire day. If email brief provided required time blocks, you MUST include them in your schedule. Create appropriate "Admin | Email & Admin" blocks for email processing - do not create individual email tasks. Email details will be handled during session spin-up.
 """
     
     return prompt
@@ -2458,4 +2430,3 @@ def _extract_section(text: str, section_header: str) -> str:
             section_lines.append(line)
     
     return '\n'.join(section_lines).strip()
->>>>>>> feature/adaptive-coaching-foundation

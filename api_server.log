@@ -1,30 +1,496 @@
-/Users/samleuthold/Desktop/echo/api_server.py:177: DeprecationWarning: 
-        on_event is deprecated, use lifespan event handlers instead.
-
-        Read more about it in the
-        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
-        
-  @app.on_event("startup")
-INFO:     Started server process [11428]
+INFO:     Started server process [34938]
 INFO:     Waiting for application startup.
-INFO:__main__:Initializing Echo API server...
-INFO:echo.email_processor:Loaded email filters: 7 important senders, 7 urgent keywords
-INFO:__main__:Echo API server initialized successfully
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-INFO:     127.0.0.1:53516 - "GET /email-summary HTTP/1.1" 200 OK
-INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-INFO:     127.0.0.1:53517 - "GET /email-summary HTTP/1.1" 200 OK
-INFO:     127.0.0.1:53521 - "OPTIONS /reflection HTTP/1.1" 200 OK
-ERROR:__main__:Error saving reflection: 'JournalEntry' object has no attribute 'id'
-WARNING:__main__:HTTP exception on http://localhost:8000/reflection: 500 - 'JournalEntry' object has no attribute 'id'
-INFO:     127.0.0.1:53517 - "POST /reflection HTTP/1.1" 500 Internal Server Error
-INFO:     127.0.0.1:53521 - "OPTIONS /plan HTTP/1.1" 200 OK
-INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-INFO:httpx:HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
-INFO:     127.0.0.1:53517 - "POST /plan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56068 - "GET /health HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 835450b2-bb41-4b2c-8d92-12ac81cd64ae
+INFO:     127.0.0.1:56087 - "POST /conversations HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved conversation state for 835450b2-bb41-4b2c-8d92-12ac81cd64ae
+INFO:echo.api.routers.projects:Processing user message for conversation 835450b2-bb41-4b2c-8d92-12ac81cd64ae
+INFO:echo.adaptive_coaching_service:Calling Claude API for discovery stage
+INFO:echo.adaptive_coaching_service:System prompt: You're helping someone create a project plan in their project management system. Focus on understanding the PROJECT STRUCTURE and PLANNING needs, not implementation details.
+
+Keep responses conversational but well-structured:
+- Start by acknowledging what they've shared
+- When asking questions, organize them under clear topic headers using **Topic:** format
+- Ask 1-3 questions per topic area
+- Use bullet points (- ) for individual questions within each topic
+- Keep questions concise and end with a question mark
+
+IMPORTANT: Focus on PROJECT PLANNING questions like:
+- Project scope and objectives
+- Key deliverables and milestones
+- Timeline and phases
+- Success criteria
+- Resources needed
+
+AVOID implementation details like:
+- Specific technical configurations
+- Writing methodology
+- Documentation formatting
+- Code/content specifics
+
+Example format:
+I understand you're planning [their project type]. Let me help you set up a clear project structure.
+
+**Project Scope:**
+- What are the main deliverables you need to complete?
+- What's your target timeline for this project?
+
+**Key Milestones:**
+- What are the major phases or checkpoints?
+- Are there any external deadlines we should plan around?
+
+This helps me create a comprehensive project plan for you.
+
+IMPORTANT: After 2-3 exchanges, you should have enough information to summarize and move forward. Don't get stuck asking for endless details. Once you understand:
+- What they're building/planning
+- Rough timeline or scope
+- Key deliverables or goals
+
+Move to confirmation by offering a summary starting with 'Based on our conversation, here's my understanding of your project:'
+
+Avoid asking "do you want to discuss X more?" or "shall we dive deeper?" - just summarize what you know and move forward.
+INFO:echo.adaptive_coaching_service:Messages being sent to Claude: [
+  {
+    "role": "user",
+    "content": "I want to build a mobile app for tracking fitness goals and connecting with workout partners."
+  },
+  {
+    "role": "user",
+    "content": "I want to build a mobile app for tracking fitness goals and connecting with workout partners."
+  }
+]
+INFO:httpx:HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+INFO:echo.adaptive_coaching_service:Discovery stage - Exchange count: 2, Messages in state: 1
+INFO:echo.api.routers.projects:Successfully processed message, response type: <class 'echo.adaptive_coaching_service.CoachingResponse'>
+INFO:echo.api.routers.projects:Processed message in conversation 835450b2-bb41-4b2c-8d92-12ac81cd64ae, stage: ConversationStage.DISCOVERY
+INFO:     127.0.0.1:56089 - "POST /conversations/835450b2-bb41-4b2c-8d92-12ac81cd64ae/message HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56177 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56178 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56180 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56182 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56185 - "OPTIONS /projects HTTP/1.1" 200 OK
+WARNING:echo.email_processor:No token file found
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56186 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56177 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: a7a6a658-aa55-4533-a674-2e2251a2ef7a
+INFO:     127.0.0.1:56178 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56177 - "GET /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56186 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56177 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56177 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56177 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56177 - "GET /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56459 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56587 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56615 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56630 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56629 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56631 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56633 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56632 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56629 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56630 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 53f6e4a6-7b79-40ff-93d4-8bd27f7c906e
+INFO:     127.0.0.1:56631 - "POST /conversations/start HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56634 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 2478992d-2130-4f43-94c4-3bea95ea2e31
+INFO:     127.0.0.1:56632 - "POST /conversations/start HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56637 - "GET /today HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56638 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56642 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56643 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56644 - "GET /today HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:56646 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:56642 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: be3c5bf8-14fd-4c30-9946-6ad5012fea75
+INFO:     127.0.0.1:56643 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57262 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57380 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57383 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57384 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57386 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57387 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57388 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57390 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57391 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57392 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57393 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57394 - "OPTIONS /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57395 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57396 - "OPTIONS /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57397 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57398 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57399 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57400 - "OPTIONS /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57401 - "GET /today HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57380 - "GET /today HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57384 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57383 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57386 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57387 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57388 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 97f496ed-68f4-464b-84d5-1d9440e61f32
+INFO:     127.0.0.1:57391 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 8ac483f6-805b-4b5b-9ffa-a7e9a50acf12
+INFO:     127.0.0.1:57390 - "POST /conversations/start HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57393 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57392 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57394 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57395 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57396 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57397 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57398 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: af26af6e-8ce1-4643-b51b-f6ecbcad7318
+INFO:     127.0.0.1:57399 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57400 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57401 - "GET /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57410 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57412 - "OPTIONS /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57413 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57414 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57415 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57416 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57417 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57421 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57422 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57423 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57424 - "OPTIONS /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57425 - "GET /today HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57410 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57412 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57413 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57414 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 668f9f5f-73a9-4d0f-b1e4-94721454f3bc
+INFO:     127.0.0.1:57415 - "POST /conversations/start HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57417 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57416 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57421 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 976ce4b2-3c25-48f5-9afd-27b2a8bcb026
+INFO:     127.0.0.1:57384 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 4c6e42a5-31ca-4972-9108-720c5375a6a8
+INFO:     127.0.0.1:57393 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57422 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 179eb809-5da7-4c9b-8196-467f89d00125
+INFO:     127.0.0.1:57380 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: e54f03ec-0d30-41a3-89de-a68d64274885
+INFO:     127.0.0.1:57423 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57424 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57425 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: a0c69324-3b28-48a2-a32b-0b57f9e532fb
+INFO:     127.0.0.1:57410 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 1215e280-ddde-4606-a76d-3f877b6208c3
+INFO:     127.0.0.1:57417 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57384 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57386 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: ae46f2b3-086c-4fe9-a937-337f0226f6ba
+INFO:     127.0.0.1:57388 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57390 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57394 - "GET /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57397 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:57410 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 6c3f3fa9-aaac-40eb-91db-8c900503306c
+INFO:     127.0.0.1:57412 - "POST /conversations/start HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:57413 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: f2f6705a-3e69-479f-96eb-f5859063aa2c
+INFO:     127.0.0.1:57410 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57984 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: e02369d1-a0ba-4147-82db-06385970d590
+INFO:     127.0.0.1:57984 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: b3af9617-27b3-4307-95b9-add1cc7f954a
+INFO:     127.0.0.1:57984 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58664 - "HEAD /health HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:59719 - "GET /conversations HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:59873 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59879 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59879 - "OPTIONS /sessions/recent HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:59881 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59879 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:59881 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59879 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59881 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:59881 - "GET /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60026 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60028 - "OPTIONS /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:60030 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:59881 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:59881 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:59881 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:59881 - "GET /projects HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:60030 - "GET /today HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:59881 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 0 projects from database
+INFO:     127.0.0.1:59881 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Created new project: 9b84f25c-dac4-4eb8-80ef-610782848e6c - Mobile Fitness Tracking App
+INFO:     127.0.0.1:60501 - "POST /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Created new project: 130d1d0d-1315-42a6-aab9-9ead987afe23 - Mobile Fitness Tracking App
+INFO:     127.0.0.1:60501 - "POST /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Created new project: 1cbed70c-a5b1-41f7-8a22-472990f86df0 - Mobile Fitness Tracking App
+INFO:     127.0.0.1:60501 - "POST /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Created new project: 42bdee09-f937-4484-a27c-7e2d24475c81 - Mobile Fitness Tracking App
+INFO:     127.0.0.1:60501 - "POST /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62413 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62419 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62419 - "OPTIONS /sessions/recent HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:62421 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62419 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:62421 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62419 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62421 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62504 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62505 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:62421 - "GET /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62509 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62510 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62511 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:62505 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:62511 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:62505 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:62505 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:62511 - "GET /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62916 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: f5b610fe-4c8a-482e-82b5-eff59847d2f7
+INFO:     127.0.0.1:62916 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: ff80779c-f2ec-48ec-a48f-52aea1c252f0
+INFO:     127.0.0.1:62916 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 80796348-163f-4086-9d28-ec9e1987269e
+INFO:     127.0.0.1:63091 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 3edcf36a-abdb-40e7-8e28-d35d438ada0a
+INFO:     127.0.0.1:63091 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52853 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52857 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52857 - "OPTIONS /sessions/recent HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52857 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:52858 - "GET /today HTTP/1.1" 200 OK
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch emails: {'error': 'No valid access token available'}
+ERROR:echo.email_processor:No access token available
+ERROR:echo.email_processor:Failed to fetch sent emails: {'error': 'No valid access token available'}
+WARNING:echo.email_processor:No email filters loaded, returning all emails
+INFO:     127.0.0.1:52858 - "GET /today HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52857 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52900 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:52900 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:52901 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:52902 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:52900 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:52901 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:52902 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:53485 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:53485 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:53485 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:53485 - "GET /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53832 - "OPTIONS /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:53832 - "GET /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53833 - "OPTIONS /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Retrieved 4 projects from database
+INFO:     127.0.0.1:53834 - "GET /projects HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 626e0250-37e9-4bc7-bb2e-1b3efeb01bb5
+INFO:     127.0.0.1:53832 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 54dada46-928d-4624-aa2d-e758cee27e46
+INFO:     127.0.0.1:53833 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:echo.api.routers.projects:Started new conversation: 358d88ef-ef65-434a-a182-9f09d6a0b007
+INFO:     127.0.0.1:53834 - "POST /conversations/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53971 - "OPTIONS /sessions/recent HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53971 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53971 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53971 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53971 - "GET /sessions/recent HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53974 - "GET /health HTTP/1.1" 200 OK
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [11428]
+INFO:     Finished server process [34938]

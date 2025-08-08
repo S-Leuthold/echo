@@ -151,7 +151,7 @@ export interface UseConversationStateReturn {
   conversation: ConversationState;
   
   // Actions
-  startConversation: (userId?: string) => Promise<void>;
+  startConversation: (userId?: string, category?: string) => Promise<void>;
   sendMessage: (message: string, metadata?: Record<string, any>) => Promise<void>;
   sendStreamingMessage: (message: string, metadata?: Record<string, any>) => Promise<void>;
   completeConversation: (corrections?: Record<string, any>) => Promise<string | null>;
@@ -241,14 +241,14 @@ export const useConversationState = (
   /**
    * Start a new conversation
    */
-  const startConversation = useCallback(async (userId?: string): Promise<void> => {
+  const startConversation = useCallback(async (userId?: string, category?: string): Promise<void> => {
     try {
       setConversation(prev => ({ ...prev, isLoading: true, error: null }));
 
       const response = await fetch(`${apiBaseUrl}/conversations/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: userId })
+        body: JSON.stringify({ user_id: userId, category: category })
       });
 
       if (!response.ok) {

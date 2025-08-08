@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { CategorySelection } from './CategorySelection';
 import { UnifiedProjectCreator } from './UnifiedProjectCreator';
@@ -64,7 +64,10 @@ export const UnifiedProjectCreatorModal: React.FC<UnifiedProjectCreatorModalProp
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[90vw] max-w-[90vw] w-full h-[90vh] p-0" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[90vw] max-w-[90vw] w-full h-[85vh] max-h-[85vh] p-0 overflow-y-auto" showCloseButton={false}>
+        <DialogTitle className="sr-only">
+          {!selectedCategory ? 'Select Project Category' : `AI Project Consultant - ${getCategoryDisplayName(selectedCategory)}`}
+        </DialogTitle>
         {!selectedCategory ? (
           // Category Selection Phase
           <div className="h-full flex flex-col">
@@ -145,7 +148,7 @@ export const UnifiedProjectCreatorModal: React.FC<UnifiedProjectCreatorModalProp
             </div>
 
             {/* Project Creator */}
-            <div className="flex-1 min-h-0">
+            <div className="flex-1">
               <UnifiedProjectCreator
                 selectedCategory={selectedCategory}
                 onProjectCreated={handleProjectCreated}

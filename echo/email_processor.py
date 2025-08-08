@@ -5,18 +5,13 @@ import logging
 from datetime import datetime, date, timedelta
 from typing import List, Dict, Optional, Tuple
 import json
-<<<<<<< HEAD
-=======
 from pydantic import BaseModel, Field
 import openai
->>>>>>> feature/adaptive-coaching-foundation
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-<<<<<<< HEAD
-=======
 # Pydantic models for structured conversation intelligence
 class ActionableInput(BaseModel):
     title: str = Field(description="Brief title of the actionable item")
@@ -46,7 +41,6 @@ class ConversationAwareResponse(BaseModel):
     my_requests: List[Request] = Field(description="Requests I made to others")
     conversation_intelligence: ConversationIntelligence = Field(description="Strategic conversation insights")
 
->>>>>>> feature/adaptive-coaching-foundation
 class OutlookEmailProcessor:
     """Handles Outlook email integration and processing via Microsoft Graph API."""
     def __init__(self):
@@ -65,12 +59,9 @@ class OutlookEmailProcessor:
         self.email_filters = {}
         self.scheduled_emails = {}  # Track scheduled email action items
         self.completed_emails = {}  # Track completed email action items
-<<<<<<< HEAD
-=======
         
         # Initialize email intelligence system
         self.email_intelligence = None  # Will be initialized when needed
->>>>>>> feature/adaptive-coaching-foundation
 
     def _load_tokens(self) -> None:
         """Load access token and refresh token from file with error handling."""
@@ -242,13 +233,11 @@ class OutlookEmailProcessor:
             logger.error(f"Unexpected error: {e}")
             return False, {"error": f"Unexpected error: {e}"}
 
-<<<<<<< HEAD
     def get_emails(self, days: int = 7) -> List[Dict]:
         """Get emails from the last N days with error handling."""
         start_date = datetime.now() - timedelta(days=days)
         start_str = start_date.isoformat() + "Z"
         endpoint = f"/me/messages?$filter=receivedDateTime ge {start_str}&$orderby=receivedDateTime desc"
-=======
     def get_emails(self, days: int = 7, include_conversation_data: bool = True) -> List[Dict]:
         """Get emails from the last N days with optional conversation threading."""
         start_date = datetime.now() - timedelta(days=days)
@@ -260,7 +249,6 @@ class OutlookEmailProcessor:
             select_fields += ",conversationId,conversationIndex,internetMessageId"
         
         endpoint = f"/me/messages?$filter=receivedDateTime ge {start_str}&$orderby=receivedDateTime desc&$select={select_fields}"
->>>>>>> feature/adaptive-coaching-foundation
         
         success, result = self._make_api_request(endpoint)
         if success:
@@ -401,13 +389,10 @@ class OutlookEmailProcessor:
 
     def _is_promotional_email(self, sender: str, subject: str) -> bool:
         """Check if email is promotional/junk."""
-<<<<<<< HEAD
         sender_lower = sender.lower()
         subject_lower = subject.lower()
-=======
         sender_lower = (sender or '').lower()
         subject_lower = (subject or '').lower()
->>>>>>> feature/adaptive-coaching-foundation
         
         # Check promotional domains
         for domain in self.email_filters.get('promotional_domains', []):
@@ -423,11 +408,8 @@ class OutlookEmailProcessor:
 
     def _is_important_email(self, sender: str, subject: str) -> bool:
         """Check if email is from important sender."""
-<<<<<<< HEAD
         sender_lower = sender.lower()
-=======
         sender_lower = (sender or '').lower()
->>>>>>> feature/adaptive-coaching-foundation
         
         for important_sender in self.email_filters.get('important_senders', []):
             if important_sender.lower() in sender_lower:
@@ -437,11 +419,8 @@ class OutlookEmailProcessor:
 
     def _is_urgent_email(self, subject: str) -> bool:
         """Check if email contains urgent keywords."""
-<<<<<<< HEAD
         subject_lower = subject.lower()
-=======
         subject_lower = (subject or '').lower()
->>>>>>> feature/adaptive-coaching-foundation
         
         for keyword in self.email_filters.get('urgent_keywords', []):
             if keyword.lower() in subject_lower:
@@ -451,11 +430,8 @@ class OutlookEmailProcessor:
 
     def _has_action_keywords(self, subject: str) -> bool:
         """Check if email contains action keywords."""
-<<<<<<< HEAD
         subject_lower = subject.lower()
-=======
         subject_lower = (subject or '').lower()
->>>>>>> feature/adaptive-coaching-foundation
         
         for keyword in self.email_filters.get('action_keywords', []):
             if keyword.lower() in subject_lower:
@@ -463,8 +439,6 @@ class OutlookEmailProcessor:
         
         return False
 
-<<<<<<< HEAD
-=======
     # Thread-Aware Conversation Processing Methods
     
     def group_emails_by_conversation(self, emails: List[Dict]) -> Dict[str, List[Dict]]:
@@ -1194,7 +1168,6 @@ class OutlookEmailProcessor:
                 }
             }
 
->>>>>>> feature/adaptive-coaching-foundation
     def get_unresponded_action_emails(self, days: int = 7) -> List[Dict]:
         """Get unresponded RECEIVED emails that require action."""
         emails = self.get_emails(days=days)  # This gets received emails
@@ -1242,21 +1215,15 @@ class OutlookEmailProcessor:
         # Generate LLM summary of inbox status
         try:
             from .prompt_engine import build_email_summary_prompt, parse_email_summary_response
-<<<<<<< HEAD
             from .cli import _get_openai_client, _call_llm
-=======
             from .cli import _get_claude_client, _call_llm
->>>>>>> feature/adaptive-coaching-foundation
             
             # Build the LLM prompt
             prompt = build_email_summary_prompt(emails)
             
             # Call LLM
-<<<<<<< HEAD
             client = _get_openai_client()
-=======
             client = _get_claude_client()
->>>>>>> feature/adaptive-coaching-foundation
             response = _call_llm(client, prompt)
             
             # Parse response
@@ -1415,8 +1382,6 @@ class OutlookEmailProcessor:
         """Get all completed email action items."""
         return self.completed_emails
 
-<<<<<<< HEAD
-=======
     def get_categorized_email_context(self, days: int = 1) -> Dict:
         """Get categorized email context using email intelligence system."""
         try:
@@ -1448,7 +1413,6 @@ class OutlookEmailProcessor:
         from .claude_client import get_claude_client
         return get_claude_client()
 
->>>>>>> feature/adaptive-coaching-foundation
     def get_email_planning_stats(self) -> Dict:
         """Get statistics about email planning."""
         try:

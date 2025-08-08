@@ -59,7 +59,8 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
     resetWizard
   } = useHybridProjectState({
     enableRealTimeAnalysis: true,
-    enableActiveResponses: true
+    enableActiveResponses: true,
+    selectedCategory: selectedCategory  // NEW: Pass the selected category
   });
 
   const [currentStage, setCurrentStage] = useState<'discovery' | 'confirmation' | 'expert_coaching'>('discovery');
@@ -142,7 +143,7 @@ export const UnifiedProjectCreator: React.FC<UnifiedProjectCreatorProps> = ({
 
   return (
     <div className="w-full h-full">
-      <div className="bg-background rounded-lg shadow-xl w-full h-full flex flex-col overflow-hidden">
+      <div className="bg-background rounded-lg shadow-xl w-full h-full flex flex-col">
         
         {/* Header with Stage Indicators */}
         <div className="border-b border-border/50 bg-card/50 backdrop-blur">

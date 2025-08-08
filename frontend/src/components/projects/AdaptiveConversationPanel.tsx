@@ -117,7 +117,7 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
   }, [inputValue, onSendMessage]);
 
   return (
-    <div className={`adaptive-conversation-panel flex flex-col min-h-0 ${className}`}>
+    <div className={`adaptive-conversation-panel relative h-full min-h-0 ${className}`}>
       {/* Mode Toggle */}
       <div className="flex items-center justify-between p-3 border-b bg-muted/30">
         <div className="flex items-center gap-2 text-sm">
@@ -135,8 +135,8 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
         </Button>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 min-h-0" style={{maxHeight: 'calc(100vh - 300px)'}}>
+      {/* Messages - with padding bottom to leave space for input */}
+      <div className="absolute top-[57px] bottom-[160px] left-0 right-0 overflow-y-auto p-6 space-y-6">
         {parsedMessages.map((message, idx) => (
           <div key={message.id} className={`message ${message.role} ${idx > 0 ? 'pt-4 border-t border-border/20' : ''}`}>
             <div className={`flex items-start gap-4 ${message.role === 'user' ? 'flex-row-reverse' : ''}`}>
@@ -225,8 +225,8 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
         )}
       </div>
 
-      {/* Input Area */}
-      <div className="p-4 border-t bg-background">
+      {/* Input Area - Absolutely positioned at bottom */}
+      <div className="absolute bottom-0 left-0 right-0 p-4 border-t bg-background shadow-lg z-10">
         <div className="space-y-2">
           {/* Show hint if there are pending questions */}
           {pendingQuestions.length > 0 && structuredMode && (
@@ -236,7 +236,7 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
             </div>
           )}
           
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-end">
             <Textarea
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
@@ -247,17 +247,25 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
                 }
               }}
               placeholder="Type your response..."
-              className="flex-1 min-h-[60px]"
+              className="flex-1 min-h-[60px] max-h-[120px]"
               disabled={isProcessing}
             />
             <Button
               onClick={handleConversationalSubmit}
               disabled={!inputValue.trim() || isProcessing}
-              className="self-end"
+              className="mb-0 min-w-[48px] h-[48px] shrink-0"
+              size="sm"
             >
               <Send className="w-4 h-4" />
             </Button>
           </div>
+          
+          {/* Debug info to help with UI issues */}
+          {process.env.NODE_ENV === 'development' && (
+            <div className="text-xs text-muted-foreground bg-red-500/20 p-2 rounded">
+              🐛 INPUT AREA RENDERED | Input value: "{inputValue}" | Processing: {isProcessing ? 'Yes' : 'No'} | Button disabled: {(!inputValue.trim() || isProcessing) ? 'Yes' : 'No'}
+            </div>
+          )}
         </div>
       </div>
     </div>

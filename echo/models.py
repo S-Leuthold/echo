@@ -501,6 +501,7 @@ class ExtractionResult:
     confidence_scores: Dict[str, float] = field(default_factory=dict)
     extraction_timestamp: datetime = field(default_factory=datetime.now)
     conflicts_detected: List[str] = field(default_factory=list)
+    category_specific_data: Dict[str, Any] = field(default_factory=dict)  # NEW
 
 
 @dataclass 
@@ -515,6 +516,8 @@ class ConversationContext:
     confidence_scores: Dict[str, float] = field(default_factory=dict)
     mutual_awareness: Dict[str, Any] = field(default_factory=dict)
     conversation_id: str = ""
+    selected_category: Optional[str] = None  # NEW
+    category_metadata: Dict[str, Any] = field(default_factory=dict)  # NEW
     
 
 @dataclass

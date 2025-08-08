@@ -138,9 +138,6 @@ def parse_log_file(log_file: Path) -> List['Block']:
                 except Exception as e:
                     print(f"Warning: Could not parse line: {line} - {e}")
     
-<<<<<<< HEAD
-    return blocks
-=======
     return blocks
 
 def get_recent_session_insights(days: int = 3) -> List[dict]:
@@ -180,4 +177,3 @@ def get_recent_session_insights(days: int = 3) -> List[dict]:
     # Sort by date, most recent first
     recent_sessions.sort(key=lambda x: x['date'], reverse=True)
     return recent_sessions[:10]  # Return max 10 recent sessions
->>>>>>> feature/adaptive-coaching-foundation

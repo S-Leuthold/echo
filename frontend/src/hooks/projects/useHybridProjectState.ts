@@ -48,6 +48,8 @@ interface HybridWizardConfig {
   analysisDebounceDelay: number;
   /** Maximum AI responses per session */
   maxResponsesPerSession: number;
+  /** Selected project category for specialized prompts */
+  selectedCategory?: string;
 }
 
 /**
@@ -114,16 +116,27 @@ export const useHybridProjectState = (
     debugMode: false
   });
 
-  // Track if conversation has been started
+  // Track if conversation has been started and current category
   const conversationStartedRef = useRef(false);
+  const currentCategoryRef = useRef(fullConfig.selectedCategory);
   
-  // Start conversation on mount only once
+  // Start conversation on mount or when category changes
   useEffect(() => {
-    if (!conversationStartedRef.current && conversationStateHook.conversation.id === undefined) {
+    const needsStart = !conversationStartedRef.current && conversationStateHook.conversation.id === undefined;
+    const categoryChanged = currentCategoryRef.current !== fullConfig.selectedCategory && fullConfig.selectedCategory;
+    
+    if (needsStart || categoryChanged) {
       conversationStartedRef.current = true;
-      conversationStateHook.startConversation();
+      currentCategoryRef.current = fullConfig.selectedCategory;
+      
+      // Reset conversation if category changed
+      if (categoryChanged) {
+        conversationStateHook.resetConversation();
+      }
+      
+      conversationStateHook.startConversation(undefined, fullConfig.selectedCategory);
     }
-  }, [conversationStateHook.conversation.id]); // Only re-run if conversation.id changes
+  }, [conversationStateHook.conversation.id, fullConfig.selectedCategory, conversationStateHook.startConversation, conversationStateHook.resetConversation]);
 
   // Brief state management (extracted to separate hook)
   const briefHook = useBriefState({

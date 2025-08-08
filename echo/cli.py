@@ -28,7 +28,6 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-<<<<<<< HEAD
 def _get_openai_client():
     """Get OpenAI client with API key from environment."""
     try:
@@ -55,7 +54,6 @@ def _call_llm(client, prompt: str) -> str:
             max_tokens=2000
         )
         return response.choices[0].message.content
-=======
 def _get_claude_client():
     """Get Claude client with API key from environment."""
     try:
@@ -123,7 +121,6 @@ Return ONLY the JSON response, no additional text or markdown formatting.
                 messages=[{"role": "user", "content": prompt}]
             )
             return response.content[0].text
->>>>>>> feature/adaptive-coaching-foundation
     except Exception as e:
         logger.error(f"Error calling LLM: {e}")
         raise
@@ -373,10 +370,8 @@ def run_plan_with_email(args):
         non_negotiables = input("What are your non-negotiables? ").strip()
         avoid_today = input("What should you avoid today? ").strip()
         
-<<<<<<< HEAD
         # Build the enhanced planning prompt
         prompt = build_email_aware_planner_prompt(
-=======
         # Get additional context for unified planning
         from echo.log_reader import get_recent_session_insights
         session_insights = get_recent_session_insights(days=3)
@@ -399,13 +394,11 @@ def run_plan_with_email(args):
         
         print(f"\n🚀 **Calling Unified Planning System...**")
         blocks, reasoning = call_unified_planning(
->>>>>>> feature/adaptive-coaching-foundation
             most_important=most_important,
             todos=todos,
             energy_level=energy_level,
             non_negotiables=non_negotiables,
             avoid_today=avoid_today,
-<<<<<<< HEAD
             fixed_events=[],  # TODO: Get from config
             config=config,
             email_context=email_context,
@@ -419,7 +412,6 @@ def run_plan_with_email(args):
         
         # Parse and display the plan
         blocks = parse_planner_response(response)
-=======
             email_context=email_context,
             calendar_events=calendar_events,
             session_insights=session_insights,
@@ -427,7 +419,6 @@ def run_plan_with_email(args):
             openai_client=client,
             config=config
         )
->>>>>>> feature/adaptive-coaching-foundation
         print(f"\n📅 **Your Enhanced Daily Plan:**")
         print("=" * 35)
         
@@ -435,23 +426,17 @@ def run_plan_with_email(args):
             status_icon = "🟢" if block.type == "anchor" else "🔵"
             print(f"{status_icon} {block.start.strftime('%H:%M')} - {block.end.strftime('%H:%M')} | {block.label}")
         
-<<<<<<< HEAD
         # Save plan to file with enhanced metadata
         plan_file = Path(f"plans/{date.today().isoformat()}-enhanced-plan.json")
-=======
         # Save plan to file with unified planning metadata
         plan_file = Path(f"runtime/plans/{date.today().isoformat()}-unified-plan.json")
->>>>>>> feature/adaptive-coaching-foundation
         plan_file.parent.mkdir(exist_ok=True)
         
         plan_data = {
             "date": date.today().isoformat(),
-<<<<<<< HEAD
             "blocks": [block.to_dict() for block in blocks],
-=======
             "created_at": datetime.now().isoformat(),
             "blocks": [],
->>>>>>> feature/adaptive-coaching-foundation
             "email_context": email_context,
             "user_input": {
                 "most_important": most_important,
@@ -460,7 +445,6 @@ def run_plan_with_email(args):
                 "non_negotiables": non_negotiables,
                 "avoid_today": avoid_today
             },
-<<<<<<< HEAD
             "planning_stats": processor.get_email_planning_stats()
         }
         
@@ -468,7 +452,6 @@ def run_plan_with_email(args):
             json.dump(plan_data, f, indent=2)
         
         print(f"\n✅ Enhanced plan saved to {plan_file}")
-=======
             "unified_planning": {
                 "reasoning": reasoning,
                 "system_version": "unified_v1",
@@ -507,7 +490,6 @@ def run_plan_with_email(args):
                     print(f"    {i}. {priority}")
             if context.get('email_summary'):
                 print(f"  Email Analysis: {context['email_summary'][:100]}...")
->>>>>>> feature/adaptive-coaching-foundation
         
         # Schedule email action items
         if email_context.get("scheduling_recommendations"):
@@ -521,11 +503,8 @@ def run_plan_with_email(args):
                 if success:
                     print(f"  ✅ Scheduled: {rec['action_item']}")
         
-<<<<<<< HEAD
-=======
         print(f"\n💰 **Cost Optimization: 67% API call reduction with unified planning**")
         
->>>>>>> feature/adaptive-coaching-foundation
     except Exception as e:
         logger.error(f"Enhanced planning failed: {e}")
         print(f"❌ Planning failed: {e}")
@@ -708,11 +687,8 @@ def run_end_of_day(args):
                     print(f"{status_icon} {block.start.strftime('%H:%M')} - {block.end.strftime('%H:%M')} | {block.label}")
                 
                 # Save tomorrow's plan
-<<<<<<< HEAD
                 tomorrow_plan_file = Path(f"plans/{(date.today() + timedelta(days=1)).isoformat()}-tomorrow-plan.json")
-=======
                 tomorrow_plan_file = Path(f"runtime/plans/{(date.today() + timedelta(days=1)).isoformat()}-tomorrow-plan.json")
->>>>>>> feature/adaptive-coaching-foundation
                 tomorrow_plan_file.parent.mkdir(exist_ok=True)
                 
                 plan_data = {
@@ -915,8 +891,6 @@ def run_check_token_status(args):
         print(f"❌ Token status check failed: {e}")
 
 
-<<<<<<< HEAD
-=======
 def run_conversation_intelligence(args):
     """Show thread-aware conversation intelligence for planning."""
     try:
@@ -1221,7 +1195,6 @@ def run_test_refinement(args):
         import traceback
         traceback.print_exc()
 
->>>>>>> feature/adaptive-coaching-foundation
 def run_refresh_token(args):
     """Manually refresh the access token."""
     print("🔄 Manual Token Refresh")
@@ -1315,13 +1288,10 @@ def main():
     subparsers.add_parser("check-token-status", help="Check the status of the current access token")
     subparsers.add_parser("refresh-token", help="Manually refresh the access token")
     subparsers.add_parser("force-reauth", help="Force re-authentication to get refresh token capabilities")
-<<<<<<< HEAD
-=======
     subparsers.add_parser("conversation-intelligence", help="Show thread-aware conversation intelligence")
     subparsers.add_parser("daily-email-brief", help="Show comprehensive daily email brief with time blocks")
     subparsers.add_parser("commitment-tracking", help="Track commitments with deadline awareness")
     subparsers.add_parser("test-refinement", help="Test plan refinement functionality")
->>>>>>> feature/adaptive-coaching-foundation
 
     args = parser.parse_args()
     
@@ -1349,8 +1319,6 @@ def main():
         run_refresh_token(args)
     elif args.command == "force-reauth":
         run_force_reauth(args)
-<<<<<<< HEAD
-=======
     elif args.command == "conversation-intelligence":
         run_conversation_intelligence(args)
     elif args.command == "daily-email-brief":
@@ -1359,7 +1327,6 @@ def main():
         run_commitment_tracking(args)
     elif args.command == "test-refinement":
         run_test_refinement(args)
->>>>>>> feature/adaptive-coaching-foundation
     else:
         parser.print_help()
 
