@@ -7,10 +7,14 @@ This script demonstrates the three-phase Claude integration working with real AP
 We'll generate scaffolds, start a session, and complete it with AI synthesis.
 """
 
+import pytest
 import requests
 import json
 import time
 from datetime import datetime, date
+
+# Mark these as integration tests by default
+pytestmark = pytest.mark.integration
 
 # API Configuration
 API_BASE = "http://127.0.0.1:8001"

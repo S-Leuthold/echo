@@ -65,7 +65,7 @@ Echo is a sophisticated productivity platform that combines intelligent AI-drive
    cd echo
    python -m venv .venv
    source .venv/bin/activate  # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
+   pip install -e .[dev]
    ```
 
 2. **Frontend Setup**
@@ -89,8 +89,9 @@ Echo is a sophisticated productivity platform that combines intelligent AI-drive
 
 4. **Launch System**
    ```bash
-   # Terminal 1: Start API server
-   python api_server.py
+   # Terminal 1: Start API server (preferred)
+   python -m uvicorn echo.api.main:app --reload
+   # Legacy entrypoint (during transition): python api_server.py
    
    # Terminal 2: Start web interface
    cd frontend && npm run dev
@@ -167,6 +168,18 @@ The system provides a comprehensive REST API with the following endpoints:
 - **Email**: `/email/summary`, `/email/process`
 
 Full API documentation available at `/docs` when running the server.
+
+## Secrets & Security
+
+- Environment variables: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` should be sourced via `.env` but prefer OS keychain/keyring for production.
+- Tokens: avoid storing long-lived tokens on disk; if needed, store in OS-protected locations.
+- CORS: tighten `allow_origins` in `echo/api/main.py` for deployments; avoid `*` in production.
+- Rate limiting: consider a proxy or FastAPI middleware to limit abusive traffic.
+
+## Running the API
+
+- Preferred: `python -m uvicorn echo.api.main:app --reload`
+- Frontend: `cd frontend && npm install && npm run dev`
 
 ## Testing
 

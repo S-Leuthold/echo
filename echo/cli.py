@@ -28,102 +28,14 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-def _get_openai_client():
-    """Get OpenAI client with API key from environment."""
-    try:
-        import openai
-        api_key = os.environ.get("OPENAI_API_KEY")
-        if not api_key:
-            raise ValueError("OPENAI_API_KEY environment variable not set")
-        return openai.OpenAI(api_key=api_key)
-    except Exception as e:
-        logger.error(f"Failed to get OpenAI client: {e}")
-        raise
+from .llm.factory import get_llm_client, default_planning_model
 
 
-def _call_llm(client, prompt: str) -> str:
-    """Call the LLM with the given prompt with error handling."""
-    try:
-        response = client.chat.completions.create(
-            model="gpt-4",
-            messages=[
-                {"role": "system", "content": "You are a helpful assistant that follows instructions precisely."},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.1,
-            max_tokens=2000
-        )
-        return response.choices[0].message.content
-def _get_claude_client():
-    """Get Claude client with API key from environment."""
-    try:
-        from .claude_client import get_claude_client
-        api_key = os.environ.get("ANTHROPIC_API_KEY")
-        if not api_key:
-            raise ValueError("ANTHROPIC_API_KEY environment variable not set")
-        return get_claude_client(api_key)
-    except Exception as e:
-        logger.error(f"Failed to get Claude client: {e}")
-        raise
-
-
-def _call_llm(client, prompt: str, response_format=None, model=None):
-    """Call Claude with the given prompt, supporting both text and structured output.
-    
-    Args:
-        client: Claude client instance
-        prompt: The prompt to send
-        response_format: Optional Pydantic model for structured output
-        model: Optional model override (defaults to Sonnet, use "opus" for planning)
-        
-    Returns:
-        String response for text output, or structured object for response_format
-    """
-    try:
-        # Select model: Opus for strategic planning, Sonnet for other tasks
-        selected_model = "claude-opus-4-20250514" if model == "opus" else "claude-sonnet-4-20250514"
-        
-        if response_format:
-            # For structured output, request JSON format and parse manually
-            structured_prompt = f"""
-{prompt}
-
-Please provide your response in valid JSON format that matches this structure:
-{response_format.model_json_schema()}
-
-Return ONLY the JSON response, no additional text or markdown formatting.
-"""
-            response = client.messages.create(
-                model=selected_model,
-                max_tokens=8000,
-                temperature=0.1,
-                messages=[{"role": "user", "content": structured_prompt}]
-            )
-            
-            # Parse the JSON response into the Pydantic model
-            import json
-            response_text = response.content[0].text.strip()
-            
-            # Clean up any markdown formatting if present
-            if response_text.startswith('```json'):
-                response_text = response_text[7:]
-            if response_text.endswith('```'):
-                response_text = response_text[:-3]
-            
-            response_data = json.loads(response_text.strip())
-            return response_format(**response_data)
-        else:
-            # Simple text response using native Claude API
-            response = client.messages.create(
-                model=selected_model,
-                max_tokens=4000,
-                temperature=0.1,
-                messages=[{"role": "user", "content": prompt}]
-            )
-            return response.content[0].text
-    except Exception as e:
-        logger.error(f"Error calling LLM: {e}")
-        raise
+def _call_llm_text(prompt: str, model: str | None = None, max_tokens: int = 4000, temperature: float = 0.2) -> str:
+    """Unified LLM call via abstraction (Anthropic-first, OpenAI fallback)."""
+    client = get_llm_client()
+    return client.call_text(model=model or default_planning_model(), prompt=prompt, max_tokens=max_tokens, temperature=temperature)
+## Unified LLM call replaces ad-hoc OpenAI/Claude helpers
 
 
 def run_email_test_connection(args):
@@ -223,7 +135,6 @@ def run_test_email_summary(args):
     
     try:
         from .prompt_engine import build_email_summary_prompt, parse_email_summary_response
-        from .cli import _get_openai_client, _call_llm
         
         # Build the LLM prompt
         prompt = build_email_summary_prompt(mock_emails)
@@ -238,8 +149,7 @@ def run_test_email_summary(args):
         print(f"\n🤖 **Calling LLM for Summary...**")
         
         # Call LLM
-        client = _get_openai_client()
-        response = _call_llm(client, prompt)
+        response = _call_llm_text(prompt)
         
         # Parse response
         result = parse_email_summary_response(response)
@@ -372,43 +282,20 @@ def run_plan_with_email(args):
         
         # Build the enhanced planning prompt
         prompt = build_email_aware_planner_prompt(
-        # Get additional context for unified planning
-        from echo.log_reader import get_recent_session_insights
-        session_insights = get_recent_session_insights(days=3)
-        
-        # Get reminders from config
-        reminders = []
-        if hasattr(config, 'reminders'):
-            for reminder in config.reminders:
-                reminders.append({
-                    'text': reminder.get('text', ''),
-                    'urgency': reminder.get('urgency', 'normal')
-                })
-        
-        # Convert fixed events to calendar format
-        calendar_events = []  # TODO: Get from config when available
-        
-        # Call new unified planning system
-        from echo.prompts.unified_planning import call_unified_planning
-        client = _get_openai_client()
-        
-        print(f"\n🚀 **Calling Unified Planning System...**")
-        blocks, reasoning = call_unified_planning(
             most_important=most_important,
             todos=todos,
             energy_level=energy_level,
             non_negotiables=non_negotiables,
             avoid_today=avoid_today,
-            fixed_events=[],  # TODO: Get from config
+            fixed_events=[],  # TODO: Get from config when available
             config=config,
             email_context=email_context,
             journal_context=journal_context[0] if journal_context else None,
-            recent_trends=recent_trends
+            recent_trends=recent_trends,
         )
-        
+
         # Call LLM for planning
-        client = _get_openai_client()
-        response = _call_llm(client, prompt)
+        response = _call_llm_text(prompt)
         
         # Parse and display the plan
         blocks = parse_planner_response(response)
@@ -428,9 +315,7 @@ def run_plan_with_email(args):
         
         # Save plan to file with enhanced metadata
         plan_file = Path(f"plans/{date.today().isoformat()}-enhanced-plan.json")
-        # Save plan to file with unified planning metadata
-        plan_file = Path(f"runtime/plans/{date.today().isoformat()}-unified-plan.json")
-        plan_file.parent.mkdir(exist_ok=True)
+        plan_file.parent.mkdir(parents=True, exist_ok=True)
         
         plan_data = {
             "date": date.today().isoformat(),
@@ -452,33 +337,6 @@ def run_plan_with_email(args):
             json.dump(plan_data, f, indent=2)
         
         print(f"\n✅ Enhanced plan saved to {plan_file}")
-            "unified_planning": {
-                "reasoning": reasoning,
-                "system_version": "unified_v1",
-                "cost_optimized": True
-            },
-            "planning_stats": processor.get_email_planning_stats()
-        }
-        
-        # Convert blocks to JSON format
-        for block in blocks:
-            block_data = {
-                "start": block.start.strftime("%H:%M:%S"),
-                "end": block.end.strftime("%H:%M:%S"),
-                "label": block.label,
-                "type": block.type.value if hasattr(block.type, 'value') else str(block.type),
-                "icon": block.meta.get('icon', 'Calendar'),
-                "note": block.meta.get('note', ''),
-                "rationale": block.meta.get('rationale', ''),
-                "priority": block.meta.get('priority', 'medium'),
-                "energy_requirement": block.meta.get('energy_requirement', 'medium')
-            }
-            plan_data["blocks"].append(block_data)
-        
-        with open(plan_file, "w") as f:
-            json.dump(plan_data, f, indent=2)
-        
-        print(f"\n✅ Unified plan saved to {plan_file}")
         
         # Show planning insights
         if reasoning and reasoning.get('context_analysis'):
@@ -674,8 +532,7 @@ def run_end_of_day(args):
             
             try:
                 # Call LLM for planning
-                client = _get_openai_client()
-                response = _call_llm(client, prompt)
+                response = _call_llm_text(prompt)
                 
                 # Parse and display the plan
                 blocks = parse_planner_response(response)
@@ -688,8 +545,7 @@ def run_end_of_day(args):
                 
                 # Save tomorrow's plan
                 tomorrow_plan_file = Path(f"plans/{(date.today() + timedelta(days=1)).isoformat()}-tomorrow-plan.json")
-                tomorrow_plan_file = Path(f"runtime/plans/{(date.today() + timedelta(days=1)).isoformat()}-tomorrow-plan.json")
-                tomorrow_plan_file.parent.mkdir(exist_ok=True)
+                tomorrow_plan_file.parent.mkdir(parents=True, exist_ok=True)
                 
                 plan_data = {
                     "date": (date.today() + timedelta(days=1)).isoformat(),
