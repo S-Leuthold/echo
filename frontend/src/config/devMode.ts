@@ -10,6 +10,10 @@ export interface DevModeConfig {
   useMockData: boolean;
   useRealAPI: boolean;
   
+  // Project system version toggle
+  useHierarchicalProjects: boolean; // v2 API with parent/workstream structure
+  useFlatProjects: boolean;         // v1 API compatibility mode
+  
   // Feature flags
   enableProjectWizard: boolean;
   enableProjectDetails: boolean;
@@ -29,6 +33,10 @@ const DEFAULT_DEV_CONFIG: DevModeConfig = {
   // Default to real API since backend is now ready
   useMockData: false,
   useRealAPI: true,
+  
+  // Project system version - default to v2 in development, v1 in production
+  useHierarchicalProjects: process.env.NODE_ENV === 'development',
+  useFlatProjects: process.env.NODE_ENV !== 'development',
   
   // Phase 1 features enabled, Phase 2 features controlled
   enableProjectWizard: true, // Wizard is now ready
@@ -135,6 +143,33 @@ class DevModeManager {
     this.config = { ...DEFAULT_DEV_CONFIG };
     this.saveConfig();
     this.notifyListeners();
+  }
+
+  // Convenience methods for project system version
+  enableHierarchicalProjects(): void {
+    this.updateConfig({ 
+      useHierarchicalProjects: true, 
+      useFlatProjects: false 
+    });
+  }
+
+  enableFlatProjects(): void {
+    this.updateConfig({ 
+      useHierarchicalProjects: false, 
+      useFlatProjects: true 
+    });
+  }
+
+  toggleProjectSystem(): void {
+    if (this.config.useHierarchicalProjects) {
+      this.enableFlatProjects();
+    } else {
+      this.enableHierarchicalProjects();
+    }
+  }
+
+  getProjectSystemVersion(): 'hierarchical' | 'flat' {
+    return this.config.useHierarchicalProjects ? 'hierarchical' : 'flat';
   }
 }
 

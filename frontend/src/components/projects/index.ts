@@ -1,25 +1,22 @@
 /**
  * Projects Components Export Index
  * 
- * Centralized exports for all project-related components.
- * Following best practices for clean imports.
+ * Centralized exports for V2 hierarchical project components.
  */
 
-// Core Components
-export { ProjectCard } from './ProjectCard';
-export { ProjectList } from './ProjectList';
-export { ProjectWizard } from './ProjectWizard';
-export { ConversationalWizard } from './ConversationalWizard';
+// V2 Core Components
+export { HierarchicalProjectList } from './HierarchicalProjectList';
+export { HierarchicalProjectCard } from './HierarchicalProjectCard';
+export { CompactProjectCard } from './CompactProjectCard';
+export { CleanProjectWizard } from './CleanProjectWizard';
 export { ProjectDetailModal } from './ProjectDetailModal';
 
-// Hybrid Conversational Wizard Components
+// Legacy Components (may be deprecated)
+export { ProjectCard } from './ProjectCard';
+export { ProjectList } from './ProjectList';
 export { HybridProjectCreator } from './HybridProjectCreator';
-export { ConversationPane } from './ConversationPane';
-export { LiveProjectBrief } from './LiveProjectBrief';
-export { ProjectRoadmapVisualization } from './ProjectRoadmapVisualization';
 
 // Utility Components
-export { WizardStep } from './WizardStep';
 export { FileUploadZone } from './FileUploadZone';
 export { EditableField } from './EditableField';
 export { ActivitySparkline } from './ActivitySparkline';
@@ -28,22 +25,17 @@ export { ActivityHeatmap } from './ActivityHeatmap';
 export { MetricCard } from './MetricCard';
 export { NarrativeSection } from './NarrativeSection';
 export { MetadataField } from './MetadataField';
+export { CategoryCard } from './CategoryCard';
+export { CategorySelection } from './CategorySelection';
+export { PlanningBrief } from './PlanningBrief';
+export { QuestionGroups } from './QuestionGroups';
+export { ProjectRoadmapVisualization } from './ProjectRoadmapVisualization';
 
-// Error Boundaries (when created)
-// export { ProjectErrorBoundary } from './ProjectErrorBoundary';
-
-// Adaptive Expert Intelligence Components
-export { ConversationStageIndicator } from './ConversationStageIndicator';
-export { ConversationProgressTracker } from './ConversationProgressTracker';
-export { ConversationMessageList } from './ConversationMessageList';
-export { ConversationInput } from './ConversationInput';
-export { AdaptiveIntelligenceInterface } from './AdaptiveIntelligenceInterface';
-
-// Re-export project hooks for convenience
+// Re-export V2 hooks for convenience
 export { 
-  useProjects, 
+  useCleanProjects,
+  useCleanProjectWizard,
   useProjectForm, 
-  useProjectWizard,
   useProjectTemplates,
-  useConversationState
+  useFileUploads
 } from '@/hooks/projects';

@@ -67,9 +67,10 @@ from echo.api.utils import (
 logger = logging.getLogger(__name__)
 
 # Add modular routers to the existing app
-from echo.api.routers import reflection, projects
+from echo.api.routers import reflection, projects, clean_projects
 app.include_router(reflection.router, tags=["reflection"])
 app.include_router(projects.router, tags=["projects"])
+app.include_router(clean_projects.router, prefix="/v2", tags=["v2-projects"])
 
 # ============================================================================== 
 # REMAINING COMPLEX ENDPOINTS - To be modularized in future phases

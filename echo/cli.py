@@ -299,13 +299,6 @@ def run_plan_with_email(args):
         
         # Parse and display the plan
         blocks = parse_planner_response(response)
-            email_context=email_context,
-            calendar_events=calendar_events,
-            session_insights=session_insights,
-            reminders=reminders,
-            openai_client=client,
-            config=config
-        )
         print(f"\n📅 **Your Enhanced Daily Plan:**")
         print("=" * 35)
         

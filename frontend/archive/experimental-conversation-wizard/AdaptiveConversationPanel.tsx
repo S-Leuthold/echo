@@ -43,7 +43,7 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
   className = ''
 }) => {
   const [inputValue, setInputValue] = useState('');
-  const [structuredMode, setStructuredMode] = useState(true);
+  const [structuredMode, setStructuredMode] = useState(false);
   const [parsedMessages, setParsedMessages] = useState<Message[]>([]);
   const [pendingQuestions, setPendingQuestions] = useState<QuestionGroup[]>([]);
   
@@ -151,58 +151,21 @@ export const AdaptiveConversationPanel: React.FC<AdaptiveConversationPanelProps>
               </div>
               
               <div className="flex-1">
-                {message.isStructured && message.questionGroups ? (
-                  <>
-                    {/* Show the main content */}
-                    {parseAIResponse(message.content).mainContent && (
-                      <div className="mb-6">
-                        <ReactMarkdown 
-                          components={{
-                            // Style the markdown content with Tailwind classes
-                            p: ({node, ...props}) => <p className="text-sm leading-relaxed mb-2" {...props} />,
-                            strong: ({node, ...props}) => <strong className="font-semibold text-foreground" {...props} />,
-                            ul: ({node, ...props}) => <ul className="list-disc list-inside text-sm space-y-1 ml-2" {...props} />,
-                            ol: ({node, ...props}) => <ol className="list-decimal list-inside text-sm space-y-1 ml-2" {...props} />,
-                            li: ({node, ...props}) => <li className="text-sm" {...props} />,
-                            h1: ({node, ...props}) => <h1 className="text-lg font-bold mb-2" {...props} />,
-                            h2: ({node, ...props}) => <h2 className="text-base font-semibold mb-2" {...props} />,
-                            h3: ({node, ...props}) => <h3 className="text-sm font-medium mb-1" {...props} />,
-                          }}
-                        >
-                          {parseAIResponse(message.content).mainContent}
-                        </ReactMarkdown>
-                      </div>
-                    )}
-                    
-                    {/* Show structured questions only for the latest message */}
-                    {idx === parsedMessages.length - 1 && (
-                      <div className="mt-6 pt-6 border-t border-border/30">
-                        <QuestionGroups
-                          groups={pendingQuestions}
-                          onSubmitAnswers={handleSubmitAnswers}
-                          onQuestionAnswer={handleQuestionAnswer}
-                          isProcessing={isProcessing}
-                        />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <ReactMarkdown 
-                    components={{
-                      // Style the markdown content with Tailwind classes
-                      p: ({node, ...props}) => <p className="text-sm leading-relaxed mb-2" {...props} />,
-                      strong: ({node, ...props}) => <strong className="font-semibold text-foreground" {...props} />,
-                      ul: ({node, ...props}) => <ul className="list-disc list-inside text-sm space-y-1 ml-2" {...props} />,
-                      ol: ({node, ...props}) => <ol className="list-decimal list-inside text-sm space-y-1 ml-2" {...props} />,
-                      li: ({node, ...props}) => <li className="text-sm" {...props} />,
-                      h1: ({node, ...props}) => <h1 className="text-lg font-bold mb-2" {...props} />,
-                      h2: ({node, ...props}) => <h2 className="text-base font-semibold mb-2" {...props} />,
-                      h3: ({node, ...props}) => <h3 className="text-sm font-medium mb-1" {...props} />,
-                    }}
-                  >
-                    {message.content}
-                  </ReactMarkdown>
-                )}
+                <ReactMarkdown 
+                  components={{
+                    // Style the markdown content with Tailwind classes
+                    p: ({node, ...props}) => <p className="text-sm leading-relaxed mb-2" {...props} />,
+                    strong: ({node, ...props}) => <strong className="font-semibold text-foreground" {...props} />,
+                    ul: ({node, ...props}) => <ul className="list-disc list-inside text-sm space-y-1 ml-2" {...props} />,
+                    ol: ({node, ...props}) => <ol className="list-decimal list-inside text-sm space-y-1 ml-2" {...props} />,
+                    li: ({node, ...props}) => <li className="text-sm" {...props} />,
+                    h1: ({node, ...props}) => <h1 className="text-lg font-bold mb-2" {...props} />,
+                    h2: ({node, ...props}) => <h2 className="text-base font-semibold mb-2" {...props} />,
+                    h3: ({node, ...props}) => <h3 className="text-sm font-medium mb-1" {...props} />,
+                  }}
+                >
+                  {message.content}
+                </ReactMarkdown>
                 
                 <div className="text-xs text-muted-foreground mt-3">
                   {new Date(message.timestamp).toLocaleTimeString()}

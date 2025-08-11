@@ -1,96 +1,82 @@
 /**
  * Projects Page
  * 
- * Main projects dashboard page. Feature flagged for safe rollout.
- * Uses all the components we just built with proper error boundaries.
+ * Main projects dashboard using V2 hierarchical project architecture.
+ * Clean, fast, and focused on the parent project → workstream model.
  */
 
 "use client";
 
-import { useState } from 'react';
-import { ProjectList } from '@/components/projects/ProjectList';
-import { UnifiedProjectCreatorModal } from '@/components/projects/UnifiedProjectCreatorModal';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { HierarchicalProjectList } from '@/components/projects/HierarchicalProjectList';
+import { CleanProjectWizard } from '@/components/projects/CleanProjectWizard';
 import { ProjectDetailModal } from '@/components/projects/ProjectDetailModal';
-import { useProjects } from '@/hooks/projects/useProjects';
-import { useDevMode } from '@/config/devMode';
-import { Project } from '@/types/projects';
+import { useCleanProjects } from '@/hooks/projects/useCleanProjects';
+import { ParentProject } from '@/types/clean-projects';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { 
   Search, 
-  Database,
-  Wifi,
-  Sparkles
+  Sparkles,
+  RefreshCw
 } from 'lucide-react';
 
-// Feature flag for projects
-const FEATURES = {
-  PROJECTS_TAB: process.env.NEXT_PUBLIC_ENABLE_PROJECTS === 'true' || true // Default to true for development
-};
 
 export default function ProjectsPage() {
-  // Feature flag check
-  if (!FEATURES.PROJECTS_TAB) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <h1 className="text-2xl font-bold text-foreground">Projects Feature</h1>
-          <p className="text-muted-foreground">This feature is currently in development.</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Dev mode and hooks
-  const { config, isDevelopment } = useDevMode();
+  // V2 projects hook - single source of truth
   const {
-    projects,
+    parentProjects,
     loading,
     error,
-    filters,
-    setFilters,
     refreshProjects
-  } = useProjects();
+  } = useCleanProjects();
 
+  // URL search params for auto-opening wizard
+  const searchParams = useSearchParams();
+  
   const [searchQuery, setSearchQuery] = useState('');
-  const [isUnifiedCreatorOpen, setIsUnifiedCreatorOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<ParentProject | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  
+  // Auto-open wizard if redirected from /new page
+  useEffect(() => {
+    if (searchParams?.get('create') === 'true') {
+      setIsWizardOpen(true);
+    }
+  }, [searchParams]);
 
-  // Handle search
+  // Handle search - TODO: Implement search filtering
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    setFilters({
-      ...filters,
-      search: query.trim() || undefined
-    });
+    // TODO: Implement client-side filtering based on search query
   };
 
   // Handle project selection
-  const handleProjectSelect = (project: Project) => {
+  const handleProjectSelect = (project: ParentProject) => {
     setSelectedProject(project);
     setIsDetailModalOpen(true);
   };
 
   // Handle project editing
-  const handleProjectEdit = (project: Project) => {
+  const handleProjectEdit = (project: ParentProject) => {
     console.log('Edit project:', project);
-    // TODO: Open edit modal or navigate to edit page
+    // TODO: Open edit modal or wizard in edit mode
   };
 
   // Handle project deletion
-  const handleProjectDelete = (project: Project) => {
+  const handleProjectDelete = (project: ParentProject) => {
     console.log('Delete project:', project);
-    // TODO: Show confirmation dialog and delete
+    // TODO: Implement project archival
   };
+  
 
-
-  // Handle unified creator success
-  const handleUnifiedCreatorSuccess = (projectId: string) => {
-    console.log('Project created successfully via AI consultant:', projectId);
-    // Refresh the projects list to show the new project
+  // Handle wizard success
+  const handleWizardSuccess = (projectId: string) => {
+    console.log('Project created successfully:', projectId);
     refreshProjects();
+    setIsWizardOpen(false);
   };
 
   // Handle project detail modal close
@@ -99,26 +85,10 @@ export default function ProjectsPage() {
     setSelectedProject(null);
   };
 
-  // Handle project edit from detail modal
-  const handleProjectEditFromDetail = (project: Project) => {
-    console.log('Edit project from detail:', project);
-    // TODO: Open edit modal or wizard in edit mode
-    handleDetailModalClose();
-  };
-
-  // Handle project update from detail modal
-  const handleProjectUpdate = (projectId: string, updates: Partial<Project>) => {
-    console.log('Project updated:', projectId, updates);
-    // The projects list will be automatically updated by the useProjects hook
-    // We could also update selectedProject if we want real-time updates in the modal
-    if (selectedProject && selectedProject.id === projectId) {
-      setSelectedProject({ ...selectedProject, ...updates });
-    }
-  };
-
-  // Stats
-  const activeProjects = projects.filter(p => p.status === 'active').length;
-  const totalHoursThisWeek = projects.reduce((sum, p) => sum + p.hours_this_week, 0);
+  // Calculate stats from V2 data
+  const activeProjects = parentProjects.filter(p => p.status === 'active').length;
+  const totalHoursThisWeek = parentProjects.reduce((sum, p) => sum + (p.rollup?.hours_this_week || 0), 0);
+  const totalSessions = parentProjects.reduce((sum, p) => sum + (p.rollup?.total_sessions || 0), 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -131,37 +101,30 @@ export default function ProjectsPage() {
               <div className="flex items-center gap-4 text-sm text-muted-foreground">
                 <span>{activeProjects} active projects</span>
                 <span>•</span>
-                <span>{totalHoursThisWeek}h this week</span>
-                {isDevelopment() && (
-                  <>
-                    <span>•</span>
-                    <div className="flex items-center gap-1">
-                      {config.useMockData ? (
-                        <Database className="w-3 h-3" />
-                      ) : (
-                        <Wifi className="w-3 h-3" />
-                      )}
-                      <span className="text-xs">
-                        {config.useMockData ? 'Mock Data' : 'API'}
-                      </span>
-                    </div>
-                  </>
-                )}
+                <span>{totalHoursThisWeek.toFixed(1)}h this week</span>
+                <span>•</span>
+                <span>{totalSessions} total sessions</span>
               </div>
             </div>
             
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={refreshProjects}>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={refreshProjects}
+                disabled={loading}
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                 Refresh
               </Button>
               
               <Button
                 size="sm"
-                onClick={() => setIsUnifiedCreatorOpen(true)}
+                onClick={() => setIsWizardOpen(true)}
                 className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
               >
                 <Sparkles className="w-4 h-4" />
-                AI Project Consultant
+                Create Project
               </Button>
             </div>
           </div>
@@ -182,64 +145,37 @@ export default function ProjectsPage() {
                 className="pl-10 w-64"
               />
             </div>
-            
-            {/* Quick Filters */}
-            <div className="flex items-center gap-2">
-              <Button 
-                variant={filters.status?.includes('active') ? "default" : "outline"} 
-                size="sm"
-                onClick={() => {
-                  const newStatus = filters.status?.includes('active') 
-                    ? filters.status.filter(s => s !== 'active')
-                    : [...(filters.status || []), 'active'];
-                  setFilters({ ...filters, status: newStatus.length ? newStatus : undefined });
-                }}
-              >
-                Active
-              </Button>
-              <Button 
-                variant={filters.status?.includes('on_hold') ? "default" : "outline"} 
-                size="sm"
-                onClick={() => {
-                  const newStatus = filters.status?.includes('on_hold') 
-                    ? filters.status.filter(s => s !== 'on_hold')
-                    : [...(filters.status || []), 'on_hold'];
-                  setFilters({ ...filters, status: newStatus.length ? newStatus : undefined });
-                }}
-              >
-                On Hold
-              </Button>
-            </div>
           </div>
-
         </div>
 
         {/* Projects List */}
-        <ProjectList
-          projects={projects}
+        <HierarchicalProjectList
+          parentProjects={parentProjects}
           loading={loading}
           error={error}
           onProjectSelect={handleProjectSelect}
           onProjectEdit={handleProjectEdit}
           onProjectDelete={handleProjectDelete}
-          onCreateProject={() => setIsUnifiedCreatorOpen(true)}
+          onCreateProject={() => setIsWizardOpen(true)}
         />
 
-        {/* Unified AI Project Creator Modal */}
-        <UnifiedProjectCreatorModal
-          isOpen={isUnifiedCreatorOpen}
-          onClose={() => setIsUnifiedCreatorOpen(false)}
-          onSuccess={handleUnifiedCreatorSuccess}
+        {/* Project Creation Wizard */}
+        <CleanProjectWizard
+          isOpen={isWizardOpen}
+          onClose={() => setIsWizardOpen(false)}
+          onSuccess={handleWizardSuccess}
         />
 
         {/* Project Detail Modal */}
-        <ProjectDetailModal
-          project={selectedProject}
-          isOpen={isDetailModalOpen}
-          onClose={handleDetailModalClose}
-          onEdit={handleProjectEditFromDetail}
-          onUpdate={handleProjectUpdate}
-        />
+        {selectedProject && (
+          <ProjectDetailModal
+            project={selectedProject}
+            isOpen={isDetailModalOpen}
+            onClose={handleDetailModalClose}
+            onEdit={() => handleProjectEdit(selectedProject)}
+            onUpdate={() => refreshProjects()}
+          />
+        )}
       </div>
     </div>
   );

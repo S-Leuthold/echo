@@ -16,6 +16,7 @@ interface ActivityHeatmapProps {
   dailyActivity: DailyActivity[];
   width?: number;
   className?: string;
+  showLegend?: boolean;
 }
 
 // Color scale based on amber theme (#f59e0b as maximum intensity)
@@ -39,7 +40,8 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
   dailyActivity,
   width = 600,
-  className = ''
+  className = '',
+  showLegend = true
 }) => {
   const [hoveredCell, setHoveredCell] = useState<string | null>(null);
 
@@ -148,14 +150,14 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
   }
 
   const { weeks, monthLabels } = heatmapData;
-  const cellSize = 16;
-  const cellGap = 3;
+  const cellSize = 25;
+  const cellGap = 4;
   const labelHeight = 24;
   const leftLabelWidth = 36;
   
   const gridWidth = weeks.length * (cellSize + cellGap) - cellGap;
   const gridHeight = 5 * (cellSize + cellGap) - cellGap;
-  const totalHeight = labelHeight + gridHeight + 50;
+  const totalHeight = labelHeight + gridHeight + (showLegend ? 50 : 20);
   
   // Calculate natural width without forced padding
   const contentWidth = leftLabelWidth + gridWidth;
@@ -253,26 +255,28 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
       </div>
 
       {/* Legend */}
-      <div 
-        className="absolute bottom-0 flex items-center gap-2 text-xs text-muted-foreground"
-        style={{ left: leftLabelWidth }}
-      >
-        <span>Less</span>
-        <div className="flex gap-1">
-          {([0, 1, 2, 3, 4] as const).map(intensity => (
-            <div
-              key={intensity}
-              className="rounded-sm border border-border/50"
-              style={{
-                width: 12,
-                height: 12,
-                backgroundColor: INTENSITY_COLORS[intensity]
-              }}
-            />
-          ))}
+      {showLegend && (
+        <div 
+          className="absolute bottom-0 flex items-center gap-2 text-xs text-muted-foreground"
+          style={{ left: leftLabelWidth }}
+        >
+          <span>Less</span>
+          <div className="flex gap-1">
+            {([0, 1, 2, 3, 4] as const).map(intensity => (
+              <div
+                key={intensity}
+                className="rounded-sm border border-border/50"
+                style={{
+                  width: 12,
+                  height: 12,
+                  backgroundColor: INTENSITY_COLORS[intensity]
+                }}
+              />
+            ))}
+          </div>
+          <span>More</span>
         </div>
-        <span>More</span>
-      </div>
+      )}
     </div>
   );
 };

@@ -345,6 +345,10 @@ export const useConversationState = (
         }
       };
 
+      // Debug the raw response data
+      console.log('🔍 Raw API response data:', data);
+      console.log('🔍 Extracted data specifically:', data.extracted_data);
+
       setConversation(prev => ({
         ...prev,
         messages: [...prev.messages, assistantMessage],

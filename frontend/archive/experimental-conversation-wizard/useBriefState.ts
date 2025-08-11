@@ -122,31 +122,54 @@ export const useBriefState = (
    * Updates brief from AI analysis results
    */
   const updateBriefFromAnalysis = useCallback(async (analysis: ConversationAnalysis | AcademicConversationAnalysis) => {
+    // Debug the analysis being passed to brief update
+    console.log('📝 Brief update - received analysis:', analysis);
+    console.log('📝 Brief update - analysis keys:', Object.keys(analysis));
+    
     // Check if this is an academic analysis with domain information
     const academicAnalysis = analysis as AcademicConversationAnalysis;
     
-    setBrief(prev => ({
-      ...prev,
-      name: analysis.project_name 
-        ? createBriefField(analysis.project_name, analysis.confidence)
-        : prev.name,
-      type: analysis.project_type
-        ? createBriefField(analysis.project_type, analysis.confidence)
-        : prev.type,
-      description: createBriefField(analysis.description, analysis.confidence),
-      objective: analysis.objective
-        ? createBriefField(analysis.objective, analysis.confidence)
-        : prev.objective,
-      key_deliverables: createBriefField(analysis.deliverables, analysis.confidence),
-      academic_domain: academicAnalysis.academic_domain
-        ? createBriefField(academicAnalysis.academic_domain, academicAnalysis.academic_domain.confidence)
-        : prev.academic_domain,
-      academic_context: academicAnalysis.academic_context
-        ? createBriefField(academicAnalysis.academic_context, analysis.confidence)
-        : prev.academic_context,
-      overall_confidence: analysis.confidence,
-      last_updated: new Date()
-    }));
+    setBrief(prev => {
+      console.log('📝 Brief update - previous values:');
+      console.log('  - name.value:', prev.name.value);
+      console.log('  - objective.value:', prev.objective.value);
+      console.log('  - type.value:', prev.type.value);
+      console.log('  - description.value:', prev.description.value);
+      
+      const newBrief = {
+        ...prev,
+        name: analysis.project_name && analysis.project_name.trim()
+          ? createBriefField(analysis.project_name, analysis.confidence)
+          : prev.name,
+        type: analysis.project_type && analysis.project_type.trim()
+          ? createBriefField(analysis.project_type, analysis.confidence)
+          : prev.type,
+        description: analysis.description && analysis.description.trim()
+          ? createBriefField(analysis.description, analysis.confidence)
+          : prev.description,
+        objective: analysis.objective && analysis.objective.trim()
+          ? createBriefField(analysis.objective, analysis.confidence)
+          : prev.objective,
+        key_deliverables: createBriefField(analysis.deliverables, analysis.confidence),
+        academic_domain: academicAnalysis.academic_domain
+          ? createBriefField(academicAnalysis.academic_domain, academicAnalysis.academic_domain.confidence)
+          : prev.academic_domain,
+        academic_context: academicAnalysis.academic_context
+          ? createBriefField(academicAnalysis.academic_context, analysis.confidence)
+          : prev.academic_context,
+        overall_confidence: analysis.confidence,
+        last_updated: new Date()
+      };
+      
+      console.log('📝 Brief update - new values:');
+      console.log('  - name.value:', newBrief.name.value);
+      console.log('  - objective.value:', newBrief.objective.value); 
+      console.log('  - type.value:', newBrief.type.value);
+      console.log('  - description.value:', newBrief.description.value);
+      console.log('  - key_deliverables.value:', newBrief.key_deliverables.value);
+      
+      return newBrief;
+    });
 
     // Generate roadmap if we have enough information
     if (config.enableRoadmapGeneration && analysis.project_type && analysis.objective) {

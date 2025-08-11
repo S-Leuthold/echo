@@ -67,6 +67,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 
 # Import and include routers
 from echo.api.routers import health, config, today, analytics, projects, sessions, scaffolds
+from echo.api.routers import clean_projects
 from echo.api.routers import planning as planning_router
 from echo.api.routers import email as email_router
 
@@ -75,6 +76,7 @@ app.include_router(config.router, tags=["config"])
 app.include_router(today.router, tags=["today"])
 app.include_router(analytics.router, tags=["analytics"])
 app.include_router(projects.router, tags=["projects"])
+app.include_router(clean_projects.router, tags=["clean-projects"])
 app.include_router(sessions.router, tags=["sessions"])
 app.include_router(scaffolds.router, tags=["scaffolds"])
 app.include_router(planning_router.router, tags=["planning"])

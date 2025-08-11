@@ -1,24 +1,27 @@
 /**
  * Projects Hooks Export Index
  * 
- * Centralized exports for all project-related hooks.
+ * Centralized exports for V2 hierarchical project hooks.
  */
 
-export { useProjects } from './useProjects';
+// V2 Hierarchical Project Hooks
+export { 
+  useCleanProjects, 
+  useHierarchicalProjects, 
+  useFlatProjects, 
+  useWorkstreams 
+} from './useCleanProjects';
+
+export { useCleanProjectWizard } from './useCleanProjectWizard';
+
+// Utility Hooks
 export { useProjectForm, useProjectTemplates } from './useProjectForm';
-export { useProjectWizard } from './useProjectWizard';
-export { useHybridProjectState } from './useHybridProjectState';
-export { useConversationState } from './useConversationState';
+export { useFileUploads } from './useFileUploads';
 
-// Re-export types for convenience
+// Re-export V2 types for convenience
 export type {
-  UseProjectsReturn,
-  UseProjectFormReturn
-} from '@/types/projects';
-
-export type {
-  UseConversationStateReturn,
-  ConversationState,
-  ConversationMessage,
-  ConversationConfig
-} from './useConversationState';
+  UseCleanProjectsReturn,
+  ParentProject,
+  WorkstreamWithContext,
+  ProjectWithContext
+} from '@/types/clean-projects';
