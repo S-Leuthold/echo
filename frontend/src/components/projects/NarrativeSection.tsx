@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { EditableField } from './EditableField';
+import { EditableField } from './shared/EditableField';
 
 interface NarrativeSectionProps {
   title: string;

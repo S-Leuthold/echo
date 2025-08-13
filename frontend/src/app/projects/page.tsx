@@ -10,7 +10,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { HierarchicalProjectList } from '@/components/projects/HierarchicalProjectList';
-import { CleanProjectWizard } from '@/components/projects/CleanProjectWizard';
+import { ProjectWizardEnhanced } from '@/components/projects/creation/ProjectWizardEnhanced';
 import { ProjectDetailModal } from '@/components/projects/ProjectDetailModal';
 import { useCleanProjects } from '@/hooks/projects/useCleanProjects';
 import { ParentProject } from '@/types/clean-projects';
@@ -160,7 +160,7 @@ export default function ProjectsPage() {
         />
 
         {/* Project Creation Wizard */}
-        <CleanProjectWizard
+        <ProjectWizardEnhanced
           isOpen={isWizardOpen}
           onClose={() => setIsWizardOpen(false)}
           onSuccess={handleWizardSuccess}

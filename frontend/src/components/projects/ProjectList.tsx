@@ -6,7 +6,7 @@
  */
 
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { ProjectCard } from './ProjectCard';
+import { ProjectCard } from './cards/ProjectCard';
 import { ProjectListProps } from '@/types/projects';
 import { 
   AlertCircle, 

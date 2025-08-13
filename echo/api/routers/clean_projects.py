@@ -7,7 +7,7 @@ Uses the enhanced schema with proper constraints and validation.
 
 import logging
 from datetime import datetime, date
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, AsyncGenerator
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Header, Depends
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 # ===== DEPENDENCIES =====
 
-def get_db() -> CleanProjectDatabase:
+async def get_db() -> AsyncGenerator[CleanProjectDatabase, None]:
     """Create a fresh database instance for each request to avoid threading issues."""
     db = CleanProjectDatabase()
     try:
@@ -137,6 +137,11 @@ async def create_project(
     - Supports idempotency via Idempotency-Key header
     """
     try:
+        # Debug logging
+        logger.info(f"Received project creation request: {request}")
+        logger.info(f"Request type: {type(request)}")
+        logger.info(f"Request dict: {request.dict() if hasattr(request, 'dict') else 'No dict method'}")
+        
         # TODO: Implement proper idempotency key checking with Redis/cache
         # For now, we trust the database transaction to handle concurrent creates
         if idempotency_key:
@@ -152,13 +157,25 @@ async def create_project(
                     raise HTTPException(status_code=422, detail=f"Workstream {i+1} name cannot be empty")
         
         # Create parent project with workstreams in transaction
+        workstream_dicts = None
+        if request.workstreams:
+            workstream_dicts = []
+            for ws in request.workstreams:
+                ws_dict = {
+                    "name": ws.name,
+                    "category": ws.category.value if hasattr(ws.category, 'value') else ws.category,
+                    "description": ws.description
+                }
+                logger.info(f"Processing workstream: {ws_dict}")
+                workstream_dicts.append(ws_dict)
+        
         parent, workstreams = db.create_project(
             name=request.name,
             objective=request.objective,
             description=request.description,
             estimated_hours=request.estimated_hours,
             due_date=request.due_date,
-            workstreams=[ws.dict() for ws in request.workstreams] if request.workstreams else None
+            workstreams=workstream_dicts
         )
         
         # Get rollup analytics for the response
@@ -222,7 +239,7 @@ async def add_workstreams(
     try:
         workstreams = db.add_workstreams(
             parent_id, 
-            [ws.dict() for ws in request.workstreams]
+            [{"name": ws.name, "category": ws.category, "description": ws.description} for ws in request.workstreams]
         )
         
         logger.info(f"Added {len(workstreams)} workstreams to project {parent_id}")

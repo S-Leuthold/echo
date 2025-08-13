@@ -97,7 +97,7 @@ class SessionDatabase:
     Handles all CRUD operations for scaffolds and session logs.
     """
     
-    def __init__(self, db_path: str = "data/session_intelligence.db"):
+    def __init__(self, db_path: str = "data/current/session_intelligence.db"):
         """Initialize database connection and create tables if needed."""
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(exist_ok=True)
@@ -1313,7 +1313,7 @@ class SessionDatabase:
         self.close()
 
 
-def initialize_database(db_path: str = "data/session_intelligence.db") -> SessionDatabase:
+def initialize_database(db_path: str = "data/current/session_intelligence.db") -> SessionDatabase:
     """Initialize the session intelligence database."""
     return SessionDatabase(db_path)
 

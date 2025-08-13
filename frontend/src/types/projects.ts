@@ -18,6 +18,11 @@ export type ProjectStatus = 'active' | 'on_hold' | 'backlog' | 'completed' | 'ar
 export type ProjectType = 'software' | 'research' | 'writing' | 'creative' | 'admin' | 'personal';
 
 /**
+ * Project category enum matching backend ProjectCategory
+ */
+export type ProjectCategory = 'research' | 'writing' | 'software' | 'creative' | 'admin' | 'personal';
+
+/**
  * Predefined project phases for traditional project management.
  * Note: The hybrid wizard uses ProjectRoadmapPhase for custom AI-generated phases.
  */
@@ -187,6 +192,102 @@ export interface Project {
   key_deliverables: string[];
 }
 
+// ===== HIERARCHICAL PROJECT TYPES (V2 API) =====
+
+/**
+ * Analytics rollup data for a parent project aggregating all workstream activity
+ */
+export interface ProjectRollup {
+  /** Total hours across all workstreams */
+  total_hours: number;
+  /** Hours worked this week across all workstreams */
+  hours_this_week: number;
+  /** Hours worked last week across all workstreams */
+  hours_last_week: number;
+  /** Total sessions across all workstreams */
+  total_sessions: number;
+  /** Sessions this week across all workstreams */
+  sessions_this_week: number;
+  /** Most recent session date across all workstreams */
+  last_session_date?: string;
+  /** Hours breakdown by workstream name */
+  workstream_breakdown: Record<string, number>;
+}
+
+/**
+ * Workstream (child project) under a parent project.
+ * Workstreams are where actual work sessions are logged.
+ */
+export interface Workstream {
+  /** Unique workstream identifier */
+  id: string;
+  /** Workstream name (unique within parent) */
+  name: string;
+  /** Parent project ID */
+  parent_id: string;
+  /** Required category for workstreams */
+  category: ProjectCategory;
+  /** Optional workstream-specific objective */
+  objective?: string;
+  /** Workstream description */
+  description?: string;
+  /** Current lifecycle status */
+  status: ProjectStatus;
+  /** Optional time estimate for this workstream */
+  estimated_hours?: number;
+  /** Optional due date for this workstream */
+  due_date?: string; // ISO date string
+  /** Creation timestamp */
+  created_at: string; // ISO datetime
+  /** Last update timestamp */
+  updated_at: string; // ISO datetime
+}
+
+/**
+ * Hierarchical project structure from V2 API.
+ * Parent projects contain workstreams and provide rollup analytics.
+ */
+export interface HierarchicalProject {
+  /** Unique project identifier */
+  id: string;
+  /** Project name */
+  name: string;
+  /** Always null for parent projects */
+  parent_id: null;
+  /** Always null for parent projects (category is on workstreams) */
+  category: null;
+  /** Primary project objective */
+  objective?: string;
+  /** Project description */
+  description?: string;
+  /** Current lifecycle status */
+  status: ProjectStatus;
+  /** Optional total project time estimate */
+  estimated_hours?: number;
+  /** Optional project due date */
+  due_date?: string; // ISO date string
+  /** Creation timestamp */
+  created_at: string; // ISO datetime
+  /** Last update timestamp */
+  updated_at: string; // ISO datetime
+  /** Child workstreams where actual work happens */
+  workstreams?: Workstream[];
+  /** Aggregated analytics across all workstreams */
+  rollup?: ProjectRollup;
+}
+
+/**
+ * Workstream creation data for new project forms
+ */
+export interface WorkstreamCreate {
+  /** Workstream name */
+  name: string;
+  /** Required category */
+  category: ProjectCategory;
+  /** Optional description */
+  description?: string;
+}
+
 /**
  * AI-generated weekly project summary for pattern recognition and progress tracking.
  * Created automatically based on session data and user activity patterns.
@@ -285,6 +386,25 @@ export interface ProjectFormData {
 }
 
 /**
+ * Form data structure for V2 hierarchical project creation.
+ * Supports creating parent projects with optional workstreams.
+ */
+export interface HierarchicalProjectFormData {
+  /** Project name */
+  name: string;
+  /** Primary objective */
+  objective?: string;
+  /** Project description */
+  description?: string;
+  /** Optional total project time estimate */
+  estimated_hours?: number;
+  /** Optional project due date */
+  due_date?: string; // ISO date string
+  /** Optional workstreams to create with the project */
+  workstreams?: WorkstreamCreate[];
+}
+
+/**
  * Project template for quick project creation with predefined structure
  */
 export interface ProjectTemplate {
@@ -334,6 +454,14 @@ export interface ProjectsResponse {
   completed_count: number;
 }
 
+/**
+ * V2 API response for hierarchical projects list
+ */
+export interface HierarchicalProjectsResponse {
+  projects: HierarchicalProject[];
+  total: number;
+}
+
 export interface ProjectStatsResponse {
   total_projects: number;
   active_projects: number;
@@ -364,6 +492,27 @@ export interface UseProjectsReturn {
   createProject: (data: ProjectFormData) => Promise<Project>;
   updateProject: (id: string, updates: Partial<Project>) => Promise<Project>;
   deleteProject: (id: string) => Promise<void>;
+}
+
+/**
+ * Hook return type for V2 hierarchical projects
+ */
+export interface UseHierarchicalProjectsReturn {
+  projects: HierarchicalProject[];
+  loading: boolean;
+  error: string | null;
+  filters: ProjectFilters;
+  sortBy: ProjectSortBy;
+  sortOrder: SortOrder;
+  
+  // Actions
+  setFilters: (filters: ProjectFilters) => void;
+  setSorting: (sortBy: ProjectSortBy, order: SortOrder) => void;
+  refreshProjects: () => Promise<void>;
+  createProject: (data: HierarchicalProjectFormData) => Promise<HierarchicalProject>;
+  updateProject: (id: string, updates: Partial<HierarchicalProject>) => Promise<HierarchicalProject>;
+  deleteProject: (id: string) => Promise<void>;
+  addWorkstreams: (parentId: string, workstreams: WorkstreamCreate[]) => Promise<Workstream[]>;
 }
 
 export interface UseProjectFormReturn {

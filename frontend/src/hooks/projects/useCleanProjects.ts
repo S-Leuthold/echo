@@ -145,7 +145,7 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
         include_analytics: finalConfig.enableAnalytics.toString(),
       });
       
-      const data = await fetchJson(`/projects?${params}`);
+      const data = await fetchJson(`/v2/projects?${params}`);
       const validated = validateProjectListResponse(data);
       
       setParentProjects(validated.projects);
@@ -163,7 +163,11 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
     try {
       setError(null);
       
-      const data = await fetchJson('/projects', {
+      // Debug logging
+      console.log('Creating project with request:', request);
+      console.log('Stringified request:', JSON.stringify(request));
+      
+      const data = await fetchJson('/v2/projects', {
         method: 'POST',
         body: JSON.stringify(request),
         headers: {
@@ -192,7 +196,7 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
     try {
       setError(null);
       
-      const data = await fetchJson(`/projects/${parentId}/workstreams`, {
+      const data = await fetchJson(`/v2/projects/${parentId}/workstreams`, {
         method: 'POST',
         body: JSON.stringify(request),
         headers: {
@@ -241,7 +245,7 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
         throw new Error('Sessions can only be created on workstreams, not parent projects');
       }
       
-      await fetchJson('/sessions', {
+      await fetchJson('/v2/sessions', {
         method: 'POST',
         body: JSON.stringify(request),
       });
@@ -264,7 +268,7 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
     try {
       setError(null);
       
-      await fetchJson(`/projects/${projectId}`, {
+      await fetchJson(`/v2/projects/${projectId}`, {
         method: 'DELETE',
         body: JSON.stringify({ force_archive_children: forceArchiveChildren }),
       });

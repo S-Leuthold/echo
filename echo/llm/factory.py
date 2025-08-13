@@ -33,3 +33,14 @@ def default_planning_model() -> str:
         return "gpt-4o"
     return "claude-opus-4-20250514"
 
+
+def default_enhancement_model() -> str:
+    """Return a fast, cost-effective model for content enhancement tasks."""
+    provider = (os.getenv("ECHO_LLM_PROVIDER") or "anthropic").lower()
+    model = os.getenv("ECHO_ENHANCEMENT_MODEL")
+    if model:
+        return model
+    if provider == "openai":
+        return "gpt-4o-mini"
+    return "claude-3-5-haiku-latest"
+

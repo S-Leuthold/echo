@@ -70,6 +70,7 @@ from echo.api.routers import health, config, today, analytics, projects, session
 from echo.api.routers import clean_projects
 from echo.api.routers import planning as planning_router
 from echo.api.routers import email as email_router
+from echo.api.routers import llm as llm_router
 
 app.include_router(health.router, tags=["health"])
 app.include_router(config.router, tags=["config"])
@@ -81,6 +82,7 @@ app.include_router(sessions.router, tags=["sessions"])
 app.include_router(scaffolds.router, tags=["scaffolds"])
 app.include_router(planning_router.router, tags=["planning"])
 app.include_router(email_router.router, tags=["email"])
+app.include_router(llm_router.router, tags=["llm"])
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ export {
   useWorkstreams 
 } from './useCleanProjects';
 
-export { useCleanProjectWizard } from './useCleanProjectWizard';
+// export { useCleanProjectWizard } from './useCleanProjectWizard'; // Hook removed
 
 // Utility Hooks
 export { useProjectForm, useProjectTemplates } from './useProjectForm';

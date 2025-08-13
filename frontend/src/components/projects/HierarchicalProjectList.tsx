@@ -6,7 +6,7 @@
  */
 
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { CompactProjectCard } from './CompactProjectCard';
+import { CompactProjectCard } from './cards/CompactProjectCard';
 import { ParentProject, WorkstreamWithContext } from '@/types/clean-projects';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

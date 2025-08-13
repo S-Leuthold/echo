@@ -91,7 +91,7 @@ class CleanProjectDatabase:
     Enforces proper constraints and provides efficient rollup analytics.
     """
     
-    def __init__(self, db_path: str = "data/clean_projects.db"):
+    def __init__(self, db_path: str = "data/current/clean_projects.db"):
         self.db_path = db_path
         # Ensure data directory exists
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
@@ -857,7 +857,7 @@ class ThreadSafeCleanProjectDatabase(CleanProjectDatabase):
     Use this for API endpoints in multi-threaded environments.
     """
     
-    def __init__(self, db_path: str = "data/clean_projects.db"):
+    def __init__(self, db_path: str = "data/current/clean_projects.db"):
         self.db_path = db_path
         # Ensure data directory exists
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)

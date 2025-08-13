@@ -5,6 +5,8 @@
  * Provides methods to show success, error, info, and warning toasts.
  */
 
+"use client";
+
 import React, { createContext, useContext, useState, useCallback } from 'react'
 import { Toast } from '@/components/ui/toast'
 

@@ -24,12 +24,12 @@ import {
   Users,
   TrendingUp
 } from 'lucide-react';
-import { ActivityHeatmap } from './ActivityHeatmap';
+import { ActivityHeatmap } from './visualization/ActivityHeatmap';
 import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
-// Generate empty activity data for heatmap (shows grid structure with no activity)
-const generateEmptyActivityData = () => {
+// Generate activity data from real API analytics
+const generateActivityData = (project: ParentProject) => {
   const data = [];
   const endDate = new Date();
   const startDate = new Date();
@@ -46,11 +46,19 @@ const generateEmptyActivityData = () => {
       // Only add if we haven't seen this date before
       if (!addedDates.has(dateString)) {
         addedDates.add(dateString);
+        
+        // For now, show some activity on the last session date if available
+        const rollup = project.rollup;
+        const isLastSessionDate = rollup?.last_session_date === dateString;
+        const hours = isLastSessionDate ? (rollup.hours_this_week || rollup.hours_last_week || 1) : 0;
+        const sessions = isLastSessionDate ? 1 : 0;
+        const intensity = hours > 0 ? Math.min(4, Math.ceil(hours / 2)) : 0;
+        
         data.push({
           date: dateString,
-          hours: 0,
-          sessions: 0,
-          intensity: 0
+          hours,
+          sessions,
+          intensity
         });
       }
     }
@@ -136,68 +144,50 @@ const WorkstreamChart = ({ data, className }: {
   );
 };
 
-// Generate mock workstream data for doughnut chart
-const generateWorkstreamData = (project: any) => {
-  // Mock data - in real implementation, this would come from project.workstreams
-  return [
-    { name: "Frontend UI", value: 35, fill: "#a8a29e" }, // Warm stone
-    { name: "Backend API", value: 28, fill: "#86796d" }, // Warm taupe
-    { name: "Data Viz", value: 20, fill: "#6b7c5b" }, // Sage green
-    { name: "Research", value: 12, fill: "#c2915f" }, // Warm terracotta
-    { name: "Planning", value: 5, fill: "#8b7355" } // Earthy brown
-  ];
+// Generate workstream data from real API data
+const generateWorkstreamData = (project: ParentProject) => {
+  if (!project.rollup?.workstream_breakdown) {
+    return [
+      { name: "No activity yet", value: 1, fill: "#94a3b8" }
+    ];
+  }
+
+  const colors = ["#a8a29e", "#86796d", "#6b7c5b", "#c2915f", "#8b7355", "#7c6f64", "#a67c6a"];
+  
+  return Object.entries(project.rollup.workstream_breakdown).map(([name, hours], index) => ({
+    name,
+    value: hours,
+    fill: colors[index % colors.length]
+  }));
 };
 
-// Generate mock session data for recent activity
-const generateMockSessions = () => {
+// Generate session data from real API analytics
+const generateSessionData = (project: ParentProject) => {
+  // For now, show analytics summary instead of detailed sessions
+  // In V2 API, we have rollup analytics but not detailed session history yet
+  const rollup = project.rollup;
+  if (!rollup || rollup.total_sessions === 0) {
+    return [];
+  }
+
+  // Generate a summary "session" from the rollup data
+  const lastSessionDate = rollup.last_session_date ? 
+    new Date(rollup.last_session_date).toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric' 
+    }) : 'Unknown';
+
+  const mostActiveWorkstream = Object.entries(rollup.workstream_breakdown || {}).reduce((a, b) => a[1] > b[1] ? a : b, ['None', 0])[0];
+
   return [
     {
-      title: "API Integration & Error Handling",
-      date: "Jan 26, 2025",
-      duration: "2.5h",
-      workstream: "Backend Development",
-      summary: "Integrated V2 API endpoints and implemented comprehensive error handling for edge cases.",
-      tags: ["api", "error-handling", "debugging"]
-    },
-    {
-      title: "UI Component Refactoring", 
-      date: "Jan 25, 2025",
-      duration: "1.5h",
-      workstream: "Frontend UI",
-      summary: "Refactored project cards and improved responsive layout across different screen sizes.",
-      tags: ["ui", "components", "responsive"]
-    },
-    {
-      title: "Research: Activity Visualization",
-      date: "Jan 24, 2025", 
-      duration: "45min",
-      workstream: "Data Visualization",
-      summary: "Explored different approaches for activity heatmaps and data visualization patterns.",
-      tags: ["research", "visualization", "heatmap"]
-    },
-    {
-      title: "Planning & Architecture Review",
-      date: "Jan 23, 2025",
-      duration: "1h",
-      workstream: "Project Architecture", 
-      summary: "Reviewed system architecture and planned upcoming feature implementations.",
-      tags: ["planning", "architecture", "features"]
-    },
-    {
-      title: "Database Schema Updates",
-      date: "Jan 22, 2025",
-      duration: "2h",
-      workstream: "Backend Development",
-      summary: "Updated database schema to support new project hierarchy and session tracking.",
-      tags: ["database", "schema", "migration"]
-    },
-    {
-      title: "User Feedback Analysis",
-      date: "Jan 21, 2025",
-      duration: "30min", 
-      workstream: "Product Research",
-      summary: "Analyzed user feedback and prioritized upcoming improvements based on usage patterns.",
-      tags: ["feedback", "analysis", "users"]
+      title: `Project Activity Summary`,
+      date: lastSessionDate,
+      duration: `${rollup.total_hours}h total`,
+      workstream: "All workstreams",
+      summary: `${rollup.total_sessions} sessions logged. ${rollup.hours_this_week}h this week, ${rollup.hours_last_week || 0}h last week. Most active: ${mostActiveWorkstream}.`,
+      tags: ["analytics", "summary"]
     }
   ];
 };
@@ -457,8 +447,8 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                     </div>
                     
                     <div className="max-h-64 overflow-y-auto space-y-2">
-                      {/* Mock recent sessions - TODO: Connect to real session data */}
-                      {generateMockSessions().map((session, index) => (
+                      {/* Real session data from V2 API analytics */}
+                      {generateSessionData(project).map((session, index) => (
                         <div key={index} className="p-3 bg-muted/10 rounded-lg border border-border/30 hover:bg-muted/20 transition-colors">
                           <div className="flex justify-between items-start mb-2">
                             <div className="flex-1 min-w-0">
@@ -583,7 +573,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                       <div ref={heatmapScrollRef} className="w-full overflow-x-auto">
                         <div className="flex justify-center min-w-fit">
                           <ActivityHeatmap 
-                            dailyActivity={generateEmptyActivityData()}
+                            dailyActivity={generateActivityData(project)}
                             showLegend={false}
                           />
                         </div>

@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 def get_database() -> SessionDatabase:
     """Get database connection."""
-    return SessionDatabase("data/session_intelligence.db")
+    return SessionDatabase("data/current/session_intelligence.db")
 
 
 def convert_mock_to_project_response(project_data: dict) -> ProjectResponse:
@@ -138,9 +138,11 @@ def convert_mock_to_project_response(project_data: dict) -> ProjectResponse:
     )
 
 
-# ===== CORE CRUD ENDPOINTS =====
+# ===== CORE CRUD ENDPOINTS (DEPRECATED - USE V2 API) =====
+# These endpoints are deprecated in favor of the V2 hierarchical projects API
+# located in /v2/projects (clean_projects.py router)
 
-@router.get("/projects", response_model=ProjectsListResponse)
+@router.get("/projects", response_model=ProjectsListResponse, deprecated=True)
 async def get_projects(
     status: Optional[List[str]] = Query(None),
     type: Optional[List[str]] = Query(None),
@@ -218,7 +220,7 @@ async def get_projects(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/projects/{project_id}", response_model=ProjectResponse)
+@router.get("/projects/{project_id}", response_model=ProjectResponse, deprecated=True)
 async def get_project(project_id: str):
     """Get a single project by ID."""
     try:
@@ -237,7 +239,7 @@ async def get_project(project_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/projects", response_model=ProjectResponse)
+@router.post("/projects", response_model=ProjectResponse, deprecated=True)
 async def create_project(request: ProjectCreateRequest):
     """Create a new project."""
     try:
@@ -298,7 +300,7 @@ async def create_project(request: ProjectCreateRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.put("/projects/{project_id}", response_model=ProjectResponse)
+@router.put("/projects/{project_id}", response_model=ProjectResponse, deprecated=True)
 async def update_project(project_id: str, request: ProjectUpdateRequest):
     """Update an existing project."""
     try:
@@ -353,7 +355,7 @@ async def update_project(project_id: str, request: ProjectUpdateRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.delete("/projects/{project_id}")
+@router.delete("/projects/{project_id}", deprecated=True)
 async def delete_project(project_id: str):
     """Delete a project."""
     try:
@@ -381,7 +383,7 @@ async def delete_project(project_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/projects/stats", response_model=ProjectStatsResponse)
+@router.get("/projects/stats", response_model=ProjectStatsResponse, deprecated=True)
 async def get_project_stats():
     """Get project portfolio statistics."""
     try:
