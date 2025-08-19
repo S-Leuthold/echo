@@ -8,18 +8,8 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-// import { ConversationMessage, ConversationStage } from '@/hooks/projects/useConversationState'; // Hook removed
+import { ConversationMessage, ConversationStage } from '@/hooks/projects/useConversationState';
 import { User, Bot, Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
-
-// Temporary type definitions
-type ConversationMessage = {
-  id: string;
-  content: string;
-  role: 'user' | 'assistant';
-  timestamp: Date;
-};
-
-type ConversationStage = 'discovery' | 'planning' | 'creation';
 
 interface ConversationMessageListProps {
   /** Array of conversation messages */

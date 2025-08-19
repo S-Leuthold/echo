@@ -163,14 +163,22 @@ class ProjectsListResponse(BaseModel):
 
 
 class SessionResponse(BaseModel):
+    """Response model for session data from V2 database."""
     id: str
-    start_time: str
-    end_time: Optional[str]
-    duration: Optional[int]
-    project: str
-    task: str
-    notes: str
-    external_tools: Dict[str, bool]
+    project_id: str
+    started_at: str  # ISO datetime string
+    ended_at: str    # ISO datetime string
+    duration_minutes: int
+    notes: Optional[str]
+    created_at: str  # ISO datetime string
+    
+    # Optional enhanced fields for UI display
+    project_name: Optional[str] = None
+    workstream_name: Optional[str] = None
+    parent_project_name: Optional[str] = None
+    
+    class Config:
+        from_attributes = True
 
 
 class TodayResponse(BaseModel):
@@ -237,3 +245,17 @@ class GetScaffoldResponse(BaseModel):
     success: bool
     scaffold: Optional[Dict[str, Any]] = None
     message: str
+
+
+class WorkstreamAnalyticsResponse(BaseModel):
+    """Response model for workstream analytics data."""
+    workstream_id: str
+    workstream_name: str
+    total_hours: float
+    total_session_count: int
+    average_session_duration_minutes: float
+    last_active_date: Optional[str] = None  # ISO date string
+    hours_this_week: float
+    sessions_this_week: int
+    hours_last_week: float
+    sessions_last_week: int

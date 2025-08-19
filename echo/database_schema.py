@@ -18,6 +18,7 @@ import uuid
 from datetime import datetime, date
 from pathlib import Path
 from typing import Dict, List, Any, Optional
+from .config.database import DatabaseConfig
 from dataclasses import dataclass
 
 
@@ -97,10 +98,12 @@ class SessionDatabase:
     Handles all CRUD operations for scaffolds and session logs.
     """
     
-    def __init__(self, db_path: str = "data/current/session_intelligence.db"):
+    def __init__(self, db_path: str = None):
         """Initialize database connection and create tables if needed."""
+        if db_path is None:
+            db_path = DatabaseConfig.get_session_db_path()
         self.db_path = Path(db_path)
-        self.db_path.parent.mkdir(exist_ok=True)
+        DatabaseConfig.ensure_directories()
         
         self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row  # Enable column access by name
@@ -1313,8 +1316,10 @@ class SessionDatabase:
         self.close()
 
 
-def initialize_database(db_path: str = "data/current/session_intelligence.db") -> SessionDatabase:
+def initialize_database(db_path: str = None) -> SessionDatabase:
     """Initialize the session intelligence database."""
+    if db_path is None:
+        db_path = DatabaseConfig.get_session_db_path()
     return SessionDatabase(db_path)
 
 

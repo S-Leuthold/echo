@@ -197,9 +197,9 @@ export const HierarchicalProjectList: React.FC<HierarchicalProjectListProps> = (
   // Memoized project grouping by status
   const groupedProjects = useMemo(() => {
     const groups = {
-      active: parentProjects.filter(p => p.status === 'active'),
-      completed: parentProjects.filter(p => p.status === 'completed'),
-      archived: parentProjects.filter(p => p.status === 'archived')
+      active: (parentProjects || []).filter(p => p.status === 'active'),
+      completed: (parentProjects || []).filter(p => p.status === 'completed'),
+      archived: (parentProjects || []).filter(p => p.status === 'archived')
     };
 
     return groups;

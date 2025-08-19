@@ -5,6 +5,9 @@ This is the new modular version of the API server that gradually replaces the mo
 First phase: Include simple routers, keep complex ones in main file.
 """
 
+# Import DB initialization first to register datetime adapters
+import echo.db_init
+
 # Import the main FastAPI app with all the simple routers
 from echo.api.main import app
 

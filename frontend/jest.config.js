@@ -14,15 +14,26 @@ const customJestConfig = {
     '<rootDir>/node_modules/',
     '<rootDir>/tests/visual/',  // Exclude Playwright visual tests
     '.*\\.spec\\.ts$',   // Exclude Playwright test files
-    // Temporarily exclude broken test files - will fix after core refactoring
-    '<rootDir>/src/hooks/__tests__/useSessionApi.test.tsx',
-    '<rootDir>/src/hooks/__tests__/useSessionState.test.ts',
-    '<rootDir>/src/components/session/states/__tests__/',
-    '<rootDir>/src/services/__tests__/sessionApiService.test.ts',
+    // Re-enable previously excluded test files - will fix individually
+    // '<rootDir>/src/hooks/__tests__/useSessionApi.test.tsx',
+    // '<rootDir>/src/hooks/__tests__/useSessionState.test.ts',
+    // '<rootDir>/src/components/session/states/__tests__/',
+    // '<rootDir>/src/services/__tests__/sessionApiService.test.ts',
   ],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    // Mock heavy dependencies at module level
+    '^recharts$': '<rootDir>/src/__mocks__/heavy-dependencies.tsx',
+    '^@uiw/react-md-editor$': '<rootDir>/src/__mocks__/heavy-dependencies.tsx',
+    '^novel$': '<rootDir>/src/__mocks__/heavy-dependencies.tsx',
   },
+  // Transform configuration for ES modules
+  transform: {
+    '^.+\\.(js|jsx|ts|tsx)$': ['babel-jest', { presets: ['next/babel'] }],
+  },
+  transformIgnorePatterns: [
+    '/node_modules/(?!(recharts|@uiw/react-md-editor|novel)/)',
+  ],
   collectCoverageFrom: [
     'src/**/*.{js,jsx,ts,tsx}',
     '!src/**/*.d.ts',

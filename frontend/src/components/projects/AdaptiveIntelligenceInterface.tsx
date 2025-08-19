@@ -8,25 +8,11 @@
  */
 
 import React, { useEffect, useState } from 'react';
-// import { useConversationState, ConversationConfig } from '@/hooks/projects/useConversationState'; // Hook removed
-
-// Temporary type definitions
-type ConversationConfig = {
-  mode: string;
-  maxTurns?: number;
-};
-
-// Temporary hook stub
-const useConversationState = () => ({
-  state: { stage: 'discovery', messages: [], isComplete: false },
-  startConversation: () => {},
-  sendMessage: () => {},
-  reset: () => {}
-});
-// import { ConversationStageIndicator } from './ConversationStageIndicator';
+import { useConversationState, ConversationConfig } from '@/hooks/projects/useConversationState';
+import { ConversationStageIndicator } from './ConversationStageIndicator';
 import { ConversationProgressTracker } from './ConversationProgressTracker';
 import { ConversationMessageList } from './ConversationMessageList';
-// import { ConversationInput } from './ConversationInput';
+import { ConversationInput } from './ConversationInput';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 
 interface AdaptiveIntelligenceInterfaceProps {

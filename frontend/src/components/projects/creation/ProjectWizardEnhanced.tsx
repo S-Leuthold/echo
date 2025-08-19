@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,6 +12,9 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAIEnhancer } from '@/hooks/projects/useAIEnhancer';
+import { ServiceHealthMonitor } from '@/components/projects/monitoring/ServiceHealthMonitor';
+import { ProjectCreationErrorBoundary, ProjectDraftUtils } from './ProjectCreationErrorBoundary';
+import { WorkstreamSuggestions } from './WorkstreamSuggestions';
 import { 
   Loader2, Plus, Sparkles, Trash2, Brain, Folder, FileText, Cog
 } from 'lucide-react';
@@ -63,6 +66,7 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAddWorkstream, setShowAddWorkstream] = useState(false);
+  const [showWorkstreamSuggestions, setShowWorkstreamSuggestions] = useState(false);
   const [newWorkstream, setNewWorkstream] = useState<Omit<WorkstreamData, 'id'>>({
     name: '',
     objective: '',
@@ -70,8 +74,7 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
     status: 'planned'
   });
   
-  // AI Enhancement state
-  const [aiStyle, setAiStyle] = useState<'crisp' | 'casual' | 'formal'>('crisp');
+  // AI Enhancement state (simplified to single style)
   const aiEnhancer = useAIEnhancer();
   
   // Workstream management functions
@@ -104,6 +107,18 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
     setWorkstreams(workstreams.filter(w => w.id !== id));
   };
 
+  const addWorkstreamFromSuggestion = (workstreamData: Omit<WorkstreamData, 'id'>) => {
+    const workstreamToAdd: WorkstreamData = {
+      id: `suggested-${Date.now()}`,
+      name: workstreamData.name,
+      objective: workstreamData.objective,
+      notes: workstreamData.notes,
+      status: workstreamData.status
+    };
+    
+    setWorkstreams(prev => [...prev, workstreamToAdd]);
+  };
+
   // AI Enhancement functions
   const handleEnhanceProject = async () => {
     if (!projectName.trim() || !centralQuestion.trim()) {
@@ -122,7 +137,7 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
       }))
     };
 
-    await aiEnhancer.enhanceProject(projectData, aiStyle);
+    await aiEnhancer.enhanceProject(projectData); // Uses default casual-crisp style
   };
 
   // Get AI-enhanced project summary for preview
@@ -149,11 +164,11 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
           status: ws.status
         }))
       };
-      await aiEnhancer.enhanceProject(projectData, aiStyle);
+      await aiEnhancer.enhanceProject(projectData); // Uses default casual-crisp style
     }, 3000); // 3 second debounce
 
     return () => clearTimeout(timer);
-  }, [projectName, centralQuestion, whyItMatters, aiStyle]);
+  }, [projectName, centralQuestion, whyItMatters]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,6 +203,7 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
           description: whyItMatters.trim() ? 
             `Project Focus: ${centralQuestion.trim()}\n\nWhy It Matters: ${whyItMatters.trim()}` :
             `Project Focus: ${centralQuestion.trim()}`,
+          ai_summary: getEnhancedProjectSummary(), // Include the AI-generated summary
           workstreams: workstreamsData.length > 0 ? workstreamsData : undefined
         })
       });
@@ -234,14 +250,60 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
       }]);
       setError(null);
       setShowAddWorkstream(false);
+      setShowWorkstreamSuggestions(false);
       setNewWorkstream({ name: '', objective: '', notes: '', status: 'planned' });
       onClose();
     }
   };
 
+  // Get current project data for error boundary
+  const getCurrentProjectData = useCallback(() => ({
+    projectName,
+    centralQuestion,
+    whyItMatters,
+    workstreams,
+  }), [projectName, centralQuestion, whyItMatters, workstreams]);
+
+  // Handle draft saving
+  const handleSaveDraft = useCallback((data: Record<string, any>) => {
+    ProjectDraftUtils.saveCurrentDraft(data);
+  }, []);
+
+  // Handle retry from error boundary
+  const handleRetry = useCallback(() => {
+    // Reset error state if any
+    setError(null);
+    // Try to refresh any pending AI enhancements
+    if (aiEnhancer.canRetryEnhancement()) {
+      // Retry the last enhancement
+      const projectData = getCurrentProjectData();
+      aiEnhancer.enhanceProject(projectData);
+    }
+  }, [aiEnhancer, getCurrentProjectData]);
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="w-[70vw] max-w-[70vw] h-[80vh] max-h-[80vh] overflow-hidden flex flex-col" style={{ width: '70vw', maxWidth: '70vw', height: '80vh', maxHeight: '80vh' }}>
+        <DialogTitle className="sr-only">Create New Project</DialogTitle>
+        <DialogDescription className="sr-only">
+          Create a new project with AI-enhanced descriptions and intelligent workstream suggestions
+        </DialogDescription>
+        
+        <ProjectCreationErrorBoundary
+          projectData={getCurrentProjectData()}
+          onSaveDraft={handleSaveDraft}
+          onRetry={handleRetry}
+          onGoBack={onClose}
+        >
+          {/* Service Health Monitor */}
+          <div className="mb-4">
+            <ServiceHealthMonitor 
+              compact={true}
+              showAlerts={true}
+              showMetrics={false}
+              className="border-b pb-3"
+            />
+          </div>
         
         <div className="flex flex-1 gap-6 overflow-hidden">
           {/* Left Column - Form */}
@@ -255,45 +317,24 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
                 </div>
               </div>
 
-              {/* AI Enhancement Controls */}
-              <div className="bg-muted/30 rounded-lg p-4 space-y-4">
-                <div>
-                  <Label className="text-base font-medium">AI Enhancement Style</Label>
-                  <p className="text-sm text-muted-foreground">
-                    AI automatically enhances your project summary as you type
-                  </p>
-                </div>
-                <Select value={aiStyle} onValueChange={setAiStyle}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="crisp">Crisp - Direct and specific</SelectItem>
-                    <SelectItem value="casual">Casual - Conversational and approachable</SelectItem>
-                    <SelectItem value="formal">Formal - Professional and detailed</SelectItem>
-                  </SelectContent>
-                </Select>
-                
-                {/* Progress indicator */}
-                {(aiEnhancer.enhancerState.streamingState.phase === 'thinking' || aiEnhancer.enhancerState.streamingState.phase === 'drafting') && (
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground capitalize">
-                        {aiEnhancer.enhancerState.streamingState.phase}...
-                      </span>
-                      <span className="text-muted-foreground">
-                        {aiEnhancer.enhancerState.streamingState.progress}%
-                      </span>
-                    </div>
-                    <div className="w-full bg-muted rounded-full h-2">
-                      <div 
-                        className="bg-accent h-2 rounded-full transition-all duration-300"
-                        style={{ width: `${aiEnhancer.enhancerState.streamingState.progress}%` }}
-                      />
-                    </div>
+
+              {/* AI Enhancement Status */}
+              {(aiEnhancer.enhancerState.streamingState.phase === 'thinking' || aiEnhancer.enhancerState.streamingState.phase === 'drafting') && (
+                <div className="bg-muted/30 rounded-lg p-4 space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                    <span className="text-sm font-medium">
+                      AI is {aiEnhancer.enhancerState.streamingState.phase === 'thinking' ? 'thinking' : 'writing'}...
+                    </span>
                   </div>
-                )}
-              </div>
+                  <div className="w-full bg-muted rounded-full h-1.5">
+                    <div 
+                      className="bg-blue-500 h-1.5 rounded-full transition-all duration-300"
+                      style={{ width: `${aiEnhancer.enhancerState.streamingState.progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Core Project Questions */}
               <div className="space-y-8">
@@ -392,7 +433,17 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
                   </div>
                 ))}
                 
-                <div className="flex justify-end">
+                <div className="flex justify-between items-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowWorkstreamSuggestions(true)}
+                    disabled={isSubmitting || !projectName.trim() || !centralQuestion.trim()}
+                    className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors disabled:text-muted-foreground/50 disabled:cursor-not-allowed"
+                  >
+                    <Brain className="w-4 h-4" />
+                    Suggest Workstreams
+                  </button>
+                  
                   <button
                     type="button"
                     onClick={openAddWorkstream}
@@ -404,6 +455,17 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
                   </button>
                 </div>
               </div>
+
+              {/* Workstream Suggestions */}
+              <WorkstreamSuggestions
+                projectName={projectName}
+                centralQuestion={centralQuestion}
+                whyItMatters={whyItMatters}
+                existingWorkstreams={workstreams}
+                onAddWorkstream={addWorkstreamFromSuggestion}
+                isVisible={showWorkstreamSuggestions}
+                onClose={() => setShowWorkstreamSuggestions(false)}
+              />
 
               {error && (
                 <Alert variant="destructive">
@@ -579,6 +641,7 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
             </div>
           </div>
         </div>
+        </ProjectCreationErrorBoundary>
       </DialogContent>
 
       {/* Add Workstream Modal */}
@@ -590,14 +653,12 @@ export const ProjectWizardEnhanced: React.FC<ProjectWizardEnhancedProps> = ({
           transform: 'translateY(-50%)',
           margin: 0
         }}>
+          <DialogTitle>Add New Workstream</DialogTitle>
+          <DialogDescription>
+            Define a new work area for this project
+          </DialogDescription>
+          
           <div className="space-y-6">
-            <div>
-              <h2 className="text-lg font-semibold mb-1">Add New Workstream</h2>
-              <p className="text-sm text-muted-foreground">
-                Define a new work area for this project
-              </p>
-            </div>
-
             <div className="space-y-4">
               <div>
                 <Label className="text-sm font-medium">Name *</Label>

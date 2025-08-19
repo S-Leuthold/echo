@@ -4,6 +4,9 @@ Echo API Main Application
 FastAPI application with modular router structure.
 """
 
+# Import DB initialization first to register datetime adapters
+import echo.db_init
+
 import logging
 import os
 from datetime import datetime, date, time, timedelta
@@ -71,6 +74,7 @@ from echo.api.routers import clean_projects
 from echo.api.routers import planning as planning_router
 from echo.api.routers import email as email_router
 from echo.api.routers import llm as llm_router
+from echo.api.routers import reports as reports_router
 
 app.include_router(health.router, tags=["health"])
 app.include_router(config.router, tags=["config"])
@@ -83,6 +87,7 @@ app.include_router(scaffolds.router, tags=["scaffolds"])
 app.include_router(planning_router.router, tags=["planning"])
 app.include_router(email_router.router, tags=["email"])
 app.include_router(llm_router.router, tags=["llm"])
+app.include_router(reports_router.router, prefix="/api", tags=["reports"])
 
 
 if __name__ == "__main__":

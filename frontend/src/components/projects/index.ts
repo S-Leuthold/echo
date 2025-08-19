@@ -8,8 +8,11 @@
 export { HierarchicalProjectList } from './HierarchicalProjectList';
 export { HierarchicalProjectCard } from './cards/HierarchicalProjectCard';
 export { CompactProjectCard } from './cards/CompactProjectCard';
-// export { CleanProjectWizard } from './CleanProjectWizard'; // Component removed
 export { ProjectDetailModal } from './ProjectDetailModal';
+
+// Page Components (with Suspense boundaries)
+export { default as ProjectsPageClient } from './ProjectsPageClient';
+export { default as ProjectsPageSkeleton } from './ProjectsPageSkeleton';
 
 // Legacy Components (may be deprecated)
 export { ProjectCard } from './cards/ProjectCard';

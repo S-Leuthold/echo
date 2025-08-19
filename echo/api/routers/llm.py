@@ -43,8 +43,8 @@ class LLMJobRequest(BaseModel):
 
     @validator('style')
     def validate_style(cls, v):
-        if v and v not in ["crisp", "casual", "formal"]:
-            raise ValueError("style must be one of: crisp, casual, formal")
+        if v and v not in ["crisp", "casual", "formal", "casual-crisp"]:
+            raise ValueError("style must be one of: crisp, casual, formal, casual-crisp")
         return v
 
 

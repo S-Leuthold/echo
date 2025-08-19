@@ -8,19 +8,7 @@
  */
 
 import React from 'react';
-// import { ConversationState, ConversationAnalytics } from '@/hooks/projects/useConversationState'; // Hook removed
-
-// Temporary type definitions
-type ConversationState = {
-  stage: string;
-  messages: any[];
-  isComplete: boolean;
-};
-
-type ConversationAnalytics = {
-  messageCount: number;
-  averageResponseTime: number;
-};
+import { ConversationState, ConversationAnalytics } from '@/hooks/projects/useConversationState';
 import { Clock, MessageSquare, TrendingUp, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface ConversationProgressTrackerProps {

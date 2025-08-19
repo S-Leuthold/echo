@@ -142,7 +142,7 @@ class SessionNotesAnalyzer:
         
         try:
             response = self.client.beta.chat.completions.parse(
-                model="claude-sonnet-4-20250514",
+                model="claude-3-5-sonnet-latest",
                 messages=[{"role": "user", "content": prompt}],
                 response_format=SessionAnalysis,
                 temperature=0.1,

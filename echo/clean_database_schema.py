@@ -5,6 +5,9 @@
 # PROJECT: Echo
 # ==============================================================================
 
+# Import DB initialization first to register datetime adapters
+from .db_init import initialize_db_adapters
+
 import sqlite3
 import json
 import uuid
@@ -13,6 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 from dataclasses import dataclass
 from enum import Enum
+from .config.database import DatabaseConfig
 
 
 class ProjectStatus(Enum):
@@ -40,6 +44,7 @@ class Project:
     category: Optional[ProjectCategory]  # None for parents, required for workstreams
     objective: Optional[str]
     description: Optional[str]
+    ai_summary: Optional[str]  # AI-generated project summary
     status: ProjectStatus
     estimated_hours: Optional[float]
     due_date: Optional[date]
@@ -85,16 +90,95 @@ class ProjectRollup:
     workstream_breakdown: Dict[str, float]  # workstream_name -> hours
 
 
+@dataclass
+class SessionAnalysis:
+    """AI-generated analysis of a work session."""
+    id: str
+    session_id: str
+    project_id: str
+    parent_project_id: Optional[str]
+    summary: str
+    detailed_analysis: Optional[str]
+    key_insights: str  # JSON string
+    extracted_keywords: str  # JSON string
+    sentiment_score: Optional[float]
+    productivity_score: Optional[float]
+    focus_score: Optional[float]
+    technical_decisions: Optional[str]  # JSON string
+    code_patterns_identified: Optional[str]  # JSON string
+    bugs_resolved: Optional[str]  # JSON string
+    features_implemented: Optional[str]  # JSON string
+    model_version: str
+    model_temperature: float
+    confidence_score: float
+    processing_time_ms: Optional[int]
+    token_count: Optional[int]
+    analysis_date: date
+    week_number: int
+    month_number: int
+    quarter: int
+    is_stale: bool
+    regeneration_trigger: Optional[str]
+    previous_version_id: Optional[str]
+    generated_at: datetime
+    expires_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass
+class ProjectReport:
+    """AI-generated project intelligence report."""
+    id: str
+    project_id: str
+    parent_project_id: Optional[str]
+    report_type: str
+    period_start: date
+    period_end: date
+    period_label: str
+    executive_summary: str
+    detailed_report: str
+    metrics_snapshot: str  # JSON string
+    accomplishments: str  # JSON string
+    blockers: str  # JSON string
+    decisions_required: str  # JSON string
+    next_period_priorities: str  # JSON string
+    workstream_contributions: Optional[str]  # JSON string
+    child_report_ids: Optional[str]  # JSON string
+    rollup_metrics: Optional[str]  # JSON string
+    model_version: str
+    confidence_score: float
+    data_completeness: float
+    generation_context: str  # JSON string
+    source_session_count: int
+    source_data_hours: float
+    cache_key: str
+    is_draft: bool
+    is_stale: bool
+    regeneration_reason: Optional[str]
+    expires_at: Optional[datetime]
+    user_feedback_score: Optional[int]
+    user_edits: Optional[str]  # JSON string
+    view_count: int
+    last_viewed_at: Optional[datetime]
+    generated_at: datetime
+    published_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+
+
 class CleanProjectDatabase:
     """
     Clean, production-ready database interface for hierarchical projects.
     Enforces proper constraints and provides efficient rollup analytics.
     """
     
-    def __init__(self, db_path: str = "data/current/clean_projects.db"):
+    def __init__(self, db_path: str = None):
+        if db_path is None:
+            db_path = DatabaseConfig.get_projects_db_path()
         self.db_path = db_path
         # Ensure data directory exists
-        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        DatabaseConfig.ensure_directories()
         # Enable thread safety and connection reuse
         self.conn = sqlite3.connect(
             db_path, 
@@ -340,8 +424,8 @@ class CleanProjectDatabase:
             raise ValueError(f"{operation} must reference a parent project, not a workstream")
     
     def create_project(self, name: str, objective: Optional[str] = None, description: Optional[str] = None,
-                      estimated_hours: Optional[float] = None, due_date: Optional[date] = None,
-                      workstreams: Optional[List[Dict[str, Any]]] = None) -> Tuple[Project, List[Project]]:
+                      ai_summary: Optional[str] = None, estimated_hours: Optional[float] = None, 
+                      due_date: Optional[date] = None, workstreams: Optional[List[Dict[str, Any]]] = None) -> Tuple[Project, List[Project]]:
         """
         Create a parent project with optional workstreams.
         Returns (parent_project, workstream_list).
@@ -359,11 +443,11 @@ class CleanProjectDatabase:
         
         # Create parent project
         cursor.execute("""
-            INSERT INTO projects (id, name, objective, description, status, 
+            INSERT INTO projects (id, name, objective, description, ai_summary, status, 
                                 estimated_hours, due_date, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (project_id, name.strip(), objective.strip() if objective else None, description,
-              ProjectStatus.ACTIVE.value, estimated_hours, due_date, now, now))
+              ai_summary, ProjectStatus.ACTIVE.value, estimated_hours, due_date, now, now))
         
         parent = Project(
             id=project_id,
@@ -372,6 +456,7 @@ class CleanProjectDatabase:
             category=None,
             objective=objective.strip() if objective else None,
             description=description,
+            ai_summary=ai_summary,
             status=ProjectStatus.ACTIVE,
             estimated_hours=estimated_hours,
             due_date=due_date,
@@ -411,11 +496,11 @@ class CleanProjectDatabase:
             raise ValueError(f"Invalid category: {category}")
         
         cursor.execute("""
-            INSERT INTO projects (id, parent_id, name, category, description, 
+            INSERT INTO projects (id, parent_id, name, category, description, ai_summary,
                                 status, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (workstream_id, parent_id, name.strip(), category_enum.value, 
-              description, ProjectStatus.ACTIVE.value, now, now))
+              description, None, ProjectStatus.ACTIVE.value, now, now))
         
         return Project(
             id=workstream_id,
@@ -424,6 +509,7 @@ class CleanProjectDatabase:
             category=category_enum,
             objective=None,
             description=description,
+            ai_summary=None,
             status=ProjectStatus.ACTIVE,
             estimated_hours=None,
             due_date=None,
@@ -453,7 +539,7 @@ class CleanProjectDatabase:
         """Get a single project by ID."""
         cursor = self.conn.cursor()
         cursor.execute("""
-            SELECT id, parent_id, name, category, objective, description, 
+            SELECT id, parent_id, name, category, objective, description, ai_summary,
                    status, estimated_hours, due_date, created_at, updated_at
             FROM projects WHERE id = ?
         """, (project_id,))
@@ -472,7 +558,7 @@ class CleanProjectDatabase:
         
         cursor = self.conn.cursor()
         cursor.execute("""
-            SELECT id, parent_id, name, category, objective, description, 
+            SELECT id, parent_id, name, category, objective, description, ai_summary,
                    status, estimated_hours, due_date, created_at, updated_at
             FROM projects WHERE parent_id = ? ORDER BY created_at
         """, (parent_id,))
@@ -484,12 +570,53 @@ class CleanProjectDatabase:
         """Get all parent projects."""
         cursor = self.conn.cursor()
         cursor.execute("""
-            SELECT id, parent_id, name, category, objective, description, 
+            SELECT id, parent_id, name, category, objective, description, ai_summary,
                    status, estimated_hours, due_date, created_at, updated_at
             FROM projects WHERE parent_id IS NULL ORDER BY updated_at DESC
         """)
         
         return [self._row_to_project(row) for row in cursor.fetchall()]
+    
+    def update_project(self, project_id: str, **kwargs) -> bool:
+        """Update project fields (name, status, description, etc.)."""
+        if not kwargs:
+            return False
+        
+        # Build SET clause dynamically based on provided fields
+        set_clauses = []
+        params = []
+        
+        allowed_fields = {
+            'name', 'objective', 'description', 'ai_summary', 
+            'status', 'estimated_hours', 'due_date', 'updated_at'
+        }
+        
+        for field, value in kwargs.items():
+            if field not in allowed_fields:
+                continue
+            
+            set_clauses.append(f"{field} = ?")
+            
+            # Handle enum values
+            if field == 'status' and hasattr(value, 'value'):
+                params.append(value.value)
+            elif field == 'category' and hasattr(value, 'value'):
+                params.append(value.value)
+            else:
+                params.append(value)
+        
+        if not set_clauses:
+            return False
+        
+        # Add project_id for WHERE clause
+        params.append(project_id)
+        
+        cursor = self.conn.cursor()
+        sql = f"UPDATE projects SET {', '.join(set_clauses)} WHERE id = ?"
+        cursor.execute(sql, params)
+        
+        self.conn.commit()
+        return cursor.rowcount > 0
     
     def create_session(self, project_id: str, started_at: datetime, ended_at: datetime,
                       notes: Optional[str] = None) -> Session:
@@ -833,6 +960,7 @@ class CleanProjectDatabase:
             category=category,
             objective=row['objective'],
             description=row['description'],
+            ai_summary=row['ai_summary'],
             status=status,
             estimated_hours=row['estimated_hours'],
             due_date=row['due_date'],
@@ -843,6 +971,380 @@ class CleanProjectDatabase:
     def close(self):
         """Close database connection."""
         self.conn.close()
+
+    # ===== SESSION ANALYSIS METHODS =====
+    
+    def create_session_analysis(
+        self, 
+        session_id: str, 
+        analysis_data: Dict[str, Any]
+    ) -> str:
+        """Create a new session analysis record."""
+        analysis_id = str(uuid.uuid4())
+        now = datetime.now()
+        
+        # Get project info from session
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT s.project_id, p.parent_id 
+            FROM sessions s 
+            JOIN projects p ON s.project_id = p.id 
+            WHERE s.id = ?
+        """, (session_id,))
+        
+        session_info = cursor.fetchone()
+        if not session_info:
+            raise ValueError(f"Session {session_id} not found")
+        
+        project_id = session_info['project_id']
+        parent_project_id = session_info['parent_id']
+        
+        # Create analysis date from session start time
+        cursor.execute("SELECT started_at FROM sessions WHERE id = ?", (session_id,))
+        session_start = cursor.fetchone()['started_at']
+        if isinstance(session_start, str):
+            session_date = datetime.fromisoformat(session_start).date()
+        else:
+            session_date = session_start.date()
+        
+        cursor.execute("""
+            INSERT INTO session_analyses (
+                id, session_id, project_id, parent_project_id,
+                summary, detailed_analysis, key_insights, extracted_keywords,
+                sentiment_score, productivity_score, focus_score,
+                technical_decisions, code_patterns_identified, bugs_resolved, features_implemented,
+                model_version, model_temperature, confidence_score,
+                processing_time_ms, token_count, analysis_date,
+                generated_at, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            analysis_id, session_id, project_id, parent_project_id,
+            analysis_data['summary'],
+            analysis_data.get('detailed_analysis'),
+            json.dumps(analysis_data.get('key_insights', [])),
+            json.dumps(analysis_data.get('extracted_keywords', [])),
+            analysis_data.get('sentiment_score'),
+            analysis_data.get('productivity_score'),
+            analysis_data.get('focus_score'),
+            json.dumps(analysis_data.get('technical_decisions', [])),
+            json.dumps(analysis_data.get('code_patterns_identified', [])),
+            json.dumps(analysis_data.get('bugs_resolved', [])),
+            json.dumps(analysis_data.get('features_implemented', [])),
+            analysis_data['model_version'],
+            analysis_data.get('model_temperature', 0.7),
+            analysis_data['confidence_score'],
+            analysis_data.get('processing_time_ms'),
+            analysis_data.get('token_count'),
+            session_date,
+            now, now
+        ))
+        
+        self.conn.commit()
+        return analysis_id
+    
+    def get_session_analysis(self, session_id: str) -> Optional[SessionAnalysis]:
+        """Get the latest analysis for a session."""
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT * FROM session_analyses 
+            WHERE session_id = ? AND is_stale = FALSE
+            ORDER BY generated_at DESC 
+            LIMIT 1
+        """, (session_id,))
+        
+        row = cursor.fetchone()
+        if not row:
+            return None
+        
+        return SessionAnalysis(
+            id=row['id'],
+            session_id=row['session_id'],
+            project_id=row['project_id'],
+            parent_project_id=row['parent_project_id'],
+            summary=row['summary'],
+            detailed_analysis=row['detailed_analysis'],
+            key_insights=row['key_insights'],
+            extracted_keywords=row['extracted_keywords'],
+            sentiment_score=row['sentiment_score'],
+            productivity_score=row['productivity_score'],
+            focus_score=row['focus_score'],
+            technical_decisions=row['technical_decisions'],
+            code_patterns_identified=row['code_patterns_identified'],
+            bugs_resolved=row['bugs_resolved'],
+            features_implemented=row['features_implemented'],
+            model_version=row['model_version'],
+            model_temperature=row['model_temperature'],
+            confidence_score=row['confidence_score'],
+            processing_time_ms=row['processing_time_ms'],
+            token_count=row['token_count'],
+            analysis_date=date.fromisoformat(row['analysis_date']) if isinstance(row['analysis_date'], str) else row['analysis_date'],
+            week_number=row['week_number'],
+            month_number=row['month_number'],
+            quarter=row['quarter'],
+            is_stale=bool(row['is_stale']),
+            regeneration_trigger=row['regeneration_trigger'],
+            previous_version_id=row['previous_version_id'],
+            generated_at=datetime.fromisoformat(row['generated_at']) if isinstance(row['generated_at'], str) else row['generated_at'],
+            expires_at=datetime.fromisoformat(row['expires_at']) if row['expires_at'] and isinstance(row['expires_at'], str) else row['expires_at'],
+            created_at=datetime.fromisoformat(row['created_at']) if isinstance(row['created_at'], str) else row['created_at'],
+            updated_at=datetime.fromisoformat(row['updated_at']) if isinstance(row['updated_at'], str) else row['updated_at']
+        )
+    
+    def get_project_session_analyses(
+        self, 
+        project_id: str, 
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None,
+        include_stale: bool = False
+    ) -> List[SessionAnalysis]:
+        """Get session analyses for a project within a date range."""
+        cursor = self.conn.cursor()
+        
+        query = "SELECT * FROM session_analyses WHERE project_id = ?"
+        params = [project_id]
+        
+        if not include_stale:
+            query += " AND is_stale = FALSE"
+        
+        if start_date:
+            query += " AND analysis_date >= ?"
+            params.append(start_date.isoformat())
+        
+        if end_date:
+            query += " AND analysis_date <= ?"
+            params.append(end_date.isoformat())
+        
+        query += " ORDER BY analysis_date DESC"
+        
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+        
+        analyses = []
+        for row in rows:
+            analyses.append(SessionAnalysis(
+                id=row['id'],
+                session_id=row['session_id'],
+                project_id=row['project_id'],
+                parent_project_id=row['parent_project_id'],
+                summary=row['summary'],
+                detailed_analysis=row['detailed_analysis'],
+                key_insights=row['key_insights'],
+                extracted_keywords=row['extracted_keywords'],
+                sentiment_score=row['sentiment_score'],
+                productivity_score=row['productivity_score'],
+                focus_score=row['focus_score'],
+                technical_decisions=row['technical_decisions'],
+                code_patterns_identified=row['code_patterns_identified'],
+                bugs_resolved=row['bugs_resolved'],
+                features_implemented=row['features_implemented'],
+                model_version=row['model_version'],
+                model_temperature=row['model_temperature'],
+                confidence_score=row['confidence_score'],
+                processing_time_ms=row['processing_time_ms'],
+                token_count=row['token_count'],
+                analysis_date=date.fromisoformat(row['analysis_date']) if isinstance(row['analysis_date'], str) else row['analysis_date'],
+                week_number=row['week_number'],
+                month_number=row['month_number'],
+                quarter=row['quarter'],
+                is_stale=bool(row['is_stale']),
+                regeneration_trigger=row['regeneration_trigger'],
+                previous_version_id=row['previous_version_id'],
+                generated_at=datetime.fromisoformat(row['generated_at']) if isinstance(row['generated_at'], str) else row['generated_at'],
+                expires_at=datetime.fromisoformat(row['expires_at']) if row['expires_at'] and isinstance(row['expires_at'], str) else row['expires_at'],
+                created_at=datetime.fromisoformat(row['created_at']) if isinstance(row['created_at'], str) else row['created_at'],
+                updated_at=datetime.fromisoformat(row['updated_at']) if isinstance(row['updated_at'], str) else row['updated_at']
+            ))
+        
+        return analyses
+    
+    def mark_analyses_stale(self, project_id: str, reason: str = "manual_invalidation") -> int:
+        """Mark all analyses for a project as stale."""
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            UPDATE session_analyses 
+            SET is_stale = TRUE, regeneration_trigger = ?
+            WHERE project_id = ? AND is_stale = FALSE
+        """, (reason, project_id))
+        
+        affected_rows = cursor.rowcount
+        self.conn.commit()
+        return affected_rows
+
+    # ===== PROJECT REPORT METHODS =====
+    
+    def create_project_report(
+        self,
+        project_id: str,
+        report_data: Dict[str, Any]
+    ) -> str:
+        """Create a new project report."""
+        report_id = str(uuid.uuid4())
+        now = datetime.now()
+        
+        # Get parent project ID if this is a workstream
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT parent_id FROM projects WHERE id = ?", (project_id,))
+        project_info = cursor.fetchone()
+        if not project_info:
+            raise ValueError(f"Project {project_id} not found")
+        
+        parent_project_id = project_info['parent_id']
+        
+        # Generate cache key
+        cache_key = f"{project_id}:{report_data['report_type']}:{report_data['period_start']}:{report_data['period_end']}"
+        
+        cursor.execute("""
+            INSERT INTO project_reports (
+                id, project_id, parent_project_id, report_type,
+                period_start, period_end, period_label,
+                executive_summary, detailed_report, metrics_snapshot,
+                accomplishments, blockers, decisions_required, next_period_priorities,
+                workstream_contributions, child_report_ids, rollup_metrics,
+                model_version, confidence_score, data_completeness, generation_context,
+                source_session_count, source_data_hours, cache_key,
+                generated_at, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            report_id, project_id, parent_project_id, report_data['report_type'],
+            report_data['period_start'], report_data['period_end'], report_data['period_label'],
+            report_data['executive_summary'], report_data['detailed_report'],
+            json.dumps(report_data.get('metrics_snapshot', {})),
+            json.dumps(report_data.get('accomplishments', [])),
+            json.dumps(report_data.get('blockers', [])),
+            json.dumps(report_data.get('decisions_required', [])),
+            json.dumps(report_data.get('next_period_priorities', [])),
+            json.dumps(report_data.get('workstream_contributions', {})),
+            json.dumps(report_data.get('child_report_ids', [])),
+            json.dumps(report_data.get('rollup_metrics', {})),
+            report_data['model_version'],
+            report_data['confidence_score'],
+            report_data['data_completeness'],
+            json.dumps(report_data.get('generation_context', {})),
+            report_data.get('source_session_count', 0),
+            report_data.get('source_data_hours', 0.0),
+            cache_key, now, now
+        ))
+        
+        self.conn.commit()
+        return report_id
+    
+    def get_project_reports(
+        self,
+        project_id: str,
+        report_type: Optional[str] = None,
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None,
+        include_stale: bool = False
+    ) -> List[ProjectReport]:
+        """Get project reports with optional filtering."""
+        cursor = self.conn.cursor()
+        
+        query = "SELECT * FROM project_reports WHERE project_id = ?"
+        params = [project_id]
+        
+        if not include_stale:
+            query += " AND is_stale = FALSE"
+        
+        if report_type:
+            query += " AND report_type = ?"
+            params.append(report_type)
+        
+        if start_date:
+            query += " AND period_start >= ?"
+            params.append(start_date.isoformat())
+        
+        if end_date:
+            query += " AND period_end <= ?"
+            params.append(end_date.isoformat())
+        
+        query += " ORDER BY period_end DESC"
+        
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+        
+        reports = []
+        for row in rows:
+            reports.append(ProjectReport(
+                id=row['id'],
+                project_id=row['project_id'],
+                parent_project_id=row['parent_project_id'],
+                report_type=row['report_type'],
+                period_start=date.fromisoformat(row['period_start']) if isinstance(row['period_start'], str) else row['period_start'],
+                period_end=date.fromisoformat(row['period_end']) if isinstance(row['period_end'], str) else row['period_end'],
+                period_label=row['period_label'],
+                executive_summary=row['executive_summary'],
+                detailed_report=row['detailed_report'],
+                metrics_snapshot=row['metrics_snapshot'],
+                accomplishments=row['accomplishments'],
+                blockers=row['blockers'],
+                decisions_required=row['decisions_required'],
+                next_period_priorities=row['next_period_priorities'],
+                workstream_contributions=row['workstream_contributions'],
+                child_report_ids=row['child_report_ids'],
+                rollup_metrics=row['rollup_metrics'],
+                model_version=row['model_version'],
+                confidence_score=row['confidence_score'],
+                data_completeness=row['data_completeness'],
+                generation_context=row['generation_context'],
+                source_session_count=row['source_session_count'],
+                source_data_hours=row['source_data_hours'],
+                cache_key=row['cache_key'],
+                is_draft=bool(row['is_draft']),
+                is_stale=bool(row['is_stale']),
+                regeneration_reason=row['regeneration_reason'],
+                expires_at=datetime.fromisoformat(row['expires_at']) if row['expires_at'] and isinstance(row['expires_at'], str) else row['expires_at'],
+                user_feedback_score=row['user_feedback_score'],
+                user_edits=row['user_edits'],
+                view_count=row['view_count'],
+                last_viewed_at=datetime.fromisoformat(row['last_viewed_at']) if row['last_viewed_at'] and isinstance(row['last_viewed_at'], str) else row['last_viewed_at'],
+                generated_at=datetime.fromisoformat(row['generated_at']) if isinstance(row['generated_at'], str) else row['generated_at'],
+                published_at=datetime.fromisoformat(row['published_at']) if row['published_at'] and isinstance(row['published_at'], str) else row['published_at'],
+                created_at=datetime.fromisoformat(row['created_at']) if isinstance(row['created_at'], str) else row['created_at'],
+                updated_at=datetime.fromisoformat(row['updated_at']) if isinstance(row['updated_at'], str) else row['updated_at']
+            ))
+        
+        return reports
+    
+    def mark_reports_stale(self, project_id: str, reason: str = "manual_invalidation") -> int:
+        """Mark all reports for a project as stale."""
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            UPDATE project_reports 
+            SET is_stale = TRUE, regeneration_reason = ?
+            WHERE project_id = ? AND is_stale = FALSE
+        """, (reason, project_id))
+        
+        affected_rows = cursor.rowcount
+        self.conn.commit()
+        return affected_rows
+    
+    def cleanup_expired_cache(self) -> int:
+        """Remove expired stale records to manage storage."""
+        cursor = self.conn.cursor()
+        
+        # Clean up expired session analyses
+        cursor.execute("""
+            DELETE FROM session_analyses 
+            WHERE expires_at < CURRENT_TIMESTAMP 
+            AND is_stale = TRUE
+            AND id NOT IN (
+                SELECT previous_version_id 
+                FROM session_analyses 
+                WHERE previous_version_id IS NOT NULL
+            )
+        """)
+        analyses_cleaned = cursor.rowcount
+        
+        # Clean up expired project reports
+        cursor.execute("""
+            DELETE FROM project_reports 
+            WHERE expires_at < CURRENT_TIMESTAMP 
+            AND is_stale = TRUE
+        """)
+        reports_cleaned = cursor.rowcount
+        
+        self.conn.commit()
+        return analyses_cleaned + reports_cleaned
 
 
 # Convenience function for creating database instance
@@ -857,7 +1359,7 @@ class ThreadSafeCleanProjectDatabase(CleanProjectDatabase):
     Use this for API endpoints in multi-threaded environments.
     """
     
-    def __init__(self, db_path: str = "data/current/clean_projects.db"):
+    def __init__(self, db_path: str = None):
         self.db_path = db_path
         # Ensure data directory exists
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)

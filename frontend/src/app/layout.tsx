@@ -5,7 +5,8 @@ import { Sidebar } from "@/components/sidebar";
 import { PlanStatusProvider } from "@/contexts/PlanStatusContext";
 import { PlanningProvider } from "@/contexts/PlanningContext";
 import { ToastProvider } from "@/contexts/ToastContext";
-import { DevPanel } from "@/components/dev/DevPanel";
+import { PerformanceMonitor } from "@/components/PerformanceMonitor";
+// import { DevPanel } from "@/components/LazyDevPanel"; // Temporarily disabled for SSR fix
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -25,6 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={manrope.variable}>
       <body className="font-manrope antialiased">
+        <PerformanceMonitor />
         <ToastProvider>
           <PlanStatusProvider>
             <PlanningProvider>
@@ -33,7 +35,7 @@ export default function RootLayout({
                 <main className="flex-1 overflow-y-auto">
                   {children}
                 </main>
-                <DevPanel />
+                {/* <DevPanel /> */} {/* Temporarily disabled for SSR fix */}
               </div>
             </PlanningProvider>
           </PlanStatusProvider>

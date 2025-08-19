@@ -26,7 +26,8 @@ export const ProjectSchema = z.object({
   parent_id: z.string().uuid().nullable().optional(),
   category: ProjectCategorySchema.nullable().optional(),
   objective: z.string().min(1).max(500).nullable().optional(),
-  description: z.string().max(1000).nullable().optional(),
+  description: z.string().max(2500).nullable().optional(),
+  ai_summary: z.string().nullable().optional(), // AI-generated summary from backend
   status: ProjectStatusSchema,
   estimated_hours: z.number().positive().max(10000).nullable().optional(),
   due_date: z.string().date().nullable().optional(),
@@ -115,7 +116,7 @@ export type WorkstreamCreate = z.infer<typeof WorkstreamCreateSchema>;
 export const ProjectCreateRequestSchema = z.object({
   name: z.string().min(1).max(200),
   objective: z.string().min(1).max(500).optional(),
-  description: z.string().max(1000).optional(),
+  description: z.string().max(2500).optional(),
   estimated_hours: z.number().positive().max(10000).optional(),
   due_date: z.string().date().optional(),
   workstreams: z.array(WorkstreamCreateSchema).max(10).optional(),

@@ -17,6 +17,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 
 from echo.database_schema import SessionDatabase
+from echo.config.database import DatabaseConfig
 from echo.claude_client import get_claude_client
 from echo.api.models.request_models import (
     ProjectCreateRequest, ProjectUpdateRequest, ProjectFiltersRequest,
@@ -33,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 def get_database() -> SessionDatabase:
     """Get database connection."""
-    return SessionDatabase("data/current/session_intelligence.db")
+    return SessionDatabase(DatabaseConfig.get_session_db_path())
 
 
 def convert_mock_to_project_response(project_data: dict) -> ProjectResponse:

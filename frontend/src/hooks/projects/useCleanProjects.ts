@@ -35,7 +35,7 @@ const DEFAULT_CONFIG: CleanProjectsConfig = {
   useHierarchicalView: true,
   useFlatView: false,
   enableAnalytics: true,
-  apiBaseUrl: 'http://localhost:8000/v2',
+  apiBaseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8888',
 };
 
 // ===== HOOK RETURN TYPE =====
@@ -50,6 +50,7 @@ export interface UseCleanProjectsReturn {
   
   // Actions
   createProject: (request: ProjectCreateRequest) => Promise<ParentProject>;
+  updateProject: (projectId: string, updates: Partial<ParentProject>) => Promise<ParentProject>;
   addWorkstreams: (parentId: string, request: WorkstreamAddRequest) => Promise<WorkstreamWithContext[]>;
   createSession: (request: SessionCreateRequest) => Promise<void>;
   archiveProject: (projectId: string, forceArchiveChildren?: boolean) => Promise<void>;
@@ -75,13 +76,13 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
   const flatProjects = useMemo(() => {
     if (!finalConfig.useFlatView) return [];
     
-    return parentProjects.flatMap(parent => flattenProjectHierarchy(parent));
+    return (parentProjects || []).flatMap(parent => flattenProjectHierarchy(parent));
   }, [parentProjects, finalConfig.useFlatView]);
   
   const workstreams = useMemo((): WorkstreamWithContext[] => {
     const allWorkstreams: WorkstreamWithContext[] = [];
     
-    for (const parent of parentProjects) {
+    for (const parent of (parentProjects || [])) {
       if (parent.workstreams) {
         for (const workstream of parent.workstreams) {
           allWorkstreams.push({
@@ -143,10 +144,14 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
       const params = new URLSearchParams({
         include_workstreams: 'true',
         include_analytics: finalConfig.enableAnalytics.toString(),
+        status: 'active', // Only fetch active projects, not archived ones
       });
       
+      console.log('[useCleanProjects] Loading projects from:', `${finalConfig.apiBaseUrl}/v2/projects?${params}`);
       const data = await fetchJson(`/v2/projects?${params}`);
+      console.log('[useCleanProjects] Raw API response:', data);
       const validated = validateProjectListResponse(data);
+      console.log('[useCleanProjects] Validated projects:', validated);
       
       setParentProjects(validated.projects);
     } catch (err) {
@@ -188,6 +193,46 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
     }
   }, [fetchJson]);
   
+  // Update existing project
+  const updateProject = useCallback(async (
+    projectId: string, 
+    updates: Partial<ParentProject>
+  ): Promise<ParentProject> => {
+    try {
+      setError(null);
+      
+      // Build update request with only the fields that should be sent to API
+      const updateRequest: any = {};
+      if (updates.name !== undefined) updateRequest.name = updates.name;
+      if (updates.objective !== undefined) updateRequest.objective = updates.objective;
+      if (updates.description !== undefined) updateRequest.description = updates.description;
+      if (updates.status !== undefined) updateRequest.status = updates.status;
+      if (updates.estimated_hours !== undefined) updateRequest.estimated_hours = updates.estimated_hours;
+      if (updates.due_date !== undefined) updateRequest.due_date = updates.due_date;
+      
+      const data = await fetchJson(`/v2/projects/${projectId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updateRequest),
+        headers: {
+          'Idempotency-Key': `update-${projectId}-${Date.now()}-${Math.random()}`,
+        },
+      });
+      
+      const updatedProject = validateProjectResponse(data);
+      
+      // Update local state
+      setParentProjects(prev => prev.map(parent => 
+        parent.id === projectId ? updatedProject : parent
+      ));
+      
+      return updatedProject;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to update project';
+      setError(message);
+      throw new Error(message);
+    }
+  }, [fetchJson]);
+  
   // Add workstreams to existing project
   const addWorkstreams = useCallback(async (
     parentId: string, 
@@ -217,7 +262,7 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
       }));
       
       // Return workstreams with context
-      const parent = parentProjects.find(p => p.id === parentId);
+      const parent = (parentProjects || []).find(p => p.id === parentId);
       return Array.isArray(data) ? data.map(ws => ({
         ...ws,
         is_parent: false,
@@ -324,6 +369,7 @@ export function useCleanProjects(config: Partial<CleanProjectsConfig> = {}): Use
     loading,
     error,
     createProject,
+    updateProject,
     addWorkstreams,
     createSession,
     archiveProject,

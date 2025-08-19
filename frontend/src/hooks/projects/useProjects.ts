@@ -491,7 +491,7 @@ export const useHierarchicalProjects = (): UseHierarchicalProjectsReturn => {
         setProjects(hierarchicalProjects);
       } else if (config.useRealAPI) {
         // Real V2 API path
-        const response = await fetch('http://localhost:8000/v2/projects?include_workstreams=true&include_analytics=true', {
+        const response = await fetch('http://localhost:8888/v2/projects?include_workstreams=true&include_analytics=true', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -573,7 +573,7 @@ export const useHierarchicalProjects = (): UseHierarchicalProjectsReturn => {
         return newProject;
       } else if (config.useRealAPI) {
         // Real V2 API path
-        const response = await fetch('http://localhost:8000/v2/projects', {
+        const response = await fetch('http://localhost:8888/v2/projects', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -619,7 +619,7 @@ export const useHierarchicalProjects = (): UseHierarchicalProjectsReturn => {
         setProjects(prev => prev.filter(project => project.id !== id));
       } else if (config.useRealAPI) {
         // Real V2 API path
-        const response = await fetch(`http://localhost:8000/v2/projects/${id}`, {
+        const response = await fetch(`http://localhost:8888/v2/projects/${id}`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -673,7 +673,7 @@ export const useHierarchicalProjects = (): UseHierarchicalProjectsReturn => {
         return newWorkstreams;
       } else if (config.useRealAPI) {
         // Real V2 API path
-        const response = await fetch(`http://localhost:8000/v2/projects/${parentId}/workstreams`, {
+        const response = await fetch(`http://localhost:8888/v2/projects/${parentId}/workstreams`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
